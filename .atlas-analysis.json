@@ -1,0 +1,142 @@
+{
+  "projectType": "saas",
+  "projectName": "FusionDesk",
+  "projectDescription": "An integrated service management platform that unifies help desk ticketing, task & project management, and team collaboration into a single workspace.",
+  "theme": "almond",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "User Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "core-concepts"
+            ]
+          },
+          {
+            "group": "Ticketing",
+            "pages": [
+              "guide/tickets/create-tickets",
+              "guide/tickets/manage-tickets",
+              "guide/tickets/sla-policies"
+            ]
+          },
+          {
+            "group": "Projects & Tasks",
+            "pages": [
+              "guide/projects/overview",
+              "guide/projects/tasks",
+              "guide/projects/priorities"
+            ]
+          },
+          {
+            "group": "Collaboration",
+            "pages": [
+              "guide/collaboration/workspace",
+              "guide/collaboration/notifications"
+            ]
+          },
+          {
+            "group": "Analytics & Reports",
+            "pages": [
+              "guide/analytics/dashboards",
+              "guide/analytics/reports"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "guide/admin/account-setup",
+              "guide/admin/team-management",
+              "guide/admin/customization",
+              "guide/admin/security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "REST API",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication",
+              "api/errors"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/tickets",
+              "api/projects",
+              "api/tasks",
+              "api/users",
+              "api/reports",
+              "api/webhooks"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "SDK",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "sdk/overview",
+              "sdk/authentication"
+            ]
+          },
+          {
+            "group": "Client Libraries",
+            "pages": [
+              "sdk/javascript",
+              "sdk/python"
+            ]
+          },
+          {
+            "group": "Integration",
+            "pages": [
+              "sdk/webhooks",
+              "sdk/examples"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Help desk ticketing with SLA policies",
+    "Task and project management",
+    "Collaborative team workspace",
+    "Customizable dashboards and reports",
+    "Automated notifications and reminders",
+    "Mobile-accessible interface",
+    "Brand customization (colors, logos, templates)",
+    "Third-party integrations",
+    "Role-based access control",
+    "Data-driven analytics and insights"
+  ],
+  "publicApiSurface": [
+    "GET /tickets — list tickets",
+    "POST /tickets — create ticket",
+    "GET /tickets/{id} — get ticket",
+    "PUT /tickets/{id} — update ticket",
+    "DELETE /tickets/{id} — delete ticket",
+    "GET /projects — list projects",
+    "POST /projects — create project",
+    "GET /tasks — list tasks",
+    "POST /tasks — create task",
+    "GET /users — list users",
+    "GET /reports — list reports",
+    "POST /webhooks — register webhook",
+    "DELETE /webhooks/{id} — remove webhook"
+  ]
+}

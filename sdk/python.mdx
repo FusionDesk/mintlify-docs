@@ -1,0 +1,214 @@
+---
+title: "FusionDesk Python SDK Reference and Examples"
+sidebarTitle: "Python SDK"
+description: "Use the FusionDesk Python SDK to build integrations for ticket creation, project management, and reporting with async support and type hints."
+---
+
+The FusionDesk Python SDK is a Pythonic wrapper around the FusionDesk REST API that supports both synchronous and asynchronous usage. It ships with full type hints compatible with `mypy` and `pyright`, dataclass-based response models, and built-in retry logic. The SDK requires Python 3.8 or higher and has no mandatory dependencies beyond `httpx`.
+
+## Installation
+
+```bash
+pip install fusiondesk
+```
+
+## Initialization
+
+Instantiate `FusionDeskClient` once and reuse the instance throughout your application. The client is thread-safe for synchronous use.
+
+```python
+import os
+from fusiondesk import FusionDeskClient
+
+client = FusionDeskClient(
+    api_key=os.environ['FUSIONDESK_API_KEY'],
+    max_retries=3,      # default: 2
+    timeout=30.0,       # seconds, default: 20.0
+)
+```
+
+## Tickets
+
+### List tickets
+
+```python
+from fusiondesk import FusionDeskClient
+from fusiondesk.models import Ticket
+
+client = FusionDeskClient(api_key=os.environ['FUSIONDESK_API_KEY'])
+
+page = client.tickets.list(
+    status='open',
+    priority='high',
+    limit=50,
+)
+
+for ticket in page.data:
+    print(f'[{ticket.priority.upper()}] {ticket.subject}')
+
+print('Next cursor:', page.meta.next_cursor)
+```
+
+### Create a ticket
+
+```python
+from fusiondesk import FusionDeskClient
+from fusiondesk.models import Priority
+from fusiondesk.exceptions import FusionDeskError
+
+client = FusionDeskClient(api_key=os.environ['FUSIONDESK_API_KEY'])
+
+try:
+    ticket = client.tickets.create(
+        subject='Payment gateway timeout',
+        description='Payments are failing with a 504 timeout.',
+        priority=Priority.HIGH,
+        tags=['payments', 'production'],
+    )
+    print(f'Created ticket: {ticket.id}')
+except FusionDeskError as e:
+    print(f'Error {e.status_code}: {e.message}')
+```
+
+### Get a ticket
+
+```python
+ticket: Ticket = client.tickets.get('tkt_01hx9k2m3n4p')
+print(f'{ticket.subject} — {ticket.status}')
+print(f'Opened: {ticket.created_at}')
+```
+
+### Update a ticket
+
+```python
+from fusiondesk.models import TicketStatus
+
+updated = client.tickets.update(
+    'tkt_01hx9k2m3n4p',
+    status=TicketStatus.IN_PROGRESS,
+    assignee_id='usr_02hy0l3n5q6r',
+)
+
+print(f'Updated at: {updated.updated_at}')
+```
+
+### Delete a ticket
+
+```python
+client.tickets.delete('tkt_01hx9k2m3n4p')
+print('Ticket deleted')
+```
+
+## Projects
+
+### List projects
+
+```python
+from fusiondesk.models import Project
+
+page = client.projects.list(limit=20)
+
+for project in page.data:
+    print(f'{project.name} ({project.status})')
+```
+
+### Create a project
+
+```python
+project: Project = client.projects.create(
+    name='Platform Reliability Q3',
+    description='Track all reliability and on-call tickets for Q3.',
+    owner_id='usr_01hx9k2m3n4p',
+)
+
+print(f'Project ID: {project.id}')
+```
+
+### Get a project
+
+```python
+project: Project = client.projects.get('prj_01hx9k2m3n4p')
+print(project.name, '—', project.status)
+```
+
+## Async Support
+
+For applications built on `asyncio` — FastAPI, aiohttp, or any async framework — use `AsyncFusionDeskClient`. It exposes the same interface as the synchronous client but every method is a coroutine.
+
+```python
+import asyncio
+import os
+from fusiondesk import AsyncFusionDeskClient
+from fusiondesk.models import Priority
+
+async def create_tickets_concurrently() -> None:
+    async with AsyncFusionDeskClient(
+        api_key=os.environ['FUSIONDESK_API_KEY']
+    ) as client:
+        # Fire off multiple ticket creations in parallel
+        results = await asyncio.gather(
+            client.tickets.create(
+                subject='Database connection pool exhausted',
+                priority=Priority.URGENT,
+                tags=['database', 'prod'],
+            ),
+            client.tickets.create(
+                subject='CDN certificate expiring in 7 days',
+                priority=Priority.HIGH,
+                tags=['infra', 'tls'],
+            ),
+        )
+
+        for ticket in results:
+            print(f'Created: {ticket.id} — {ticket.subject}')
+
+asyncio.run(create_tickets_concurrently())
+```
+
+<Tip>
+  Use the async client as a context manager (the `async with` syntax) to ensure the underlying HTTP connection pool is properly closed when your application shuts down.
+</Tip>
+
+## Pagination
+
+Use `iterate()` on any list resource to walk through all pages automatically without managing cursors manually.
+
+```python
+# Stream every open ticket without worrying about pagination
+for ticket in client.tickets.iterate(status='open'):
+    print(ticket.id, ticket.subject)
+```
+
+The async equivalent works the same way with `async for`:
+
+```python
+async for ticket in client.tickets.iterate(status='open'):
+    print(ticket.id, ticket.subject)
+```
+
+## Error Handling
+
+All SDK methods raise `FusionDeskError` on non-2xx responses. The exception exposes `status_code`, `message`, and an optional `errors` list for validation failures.
+
+```python
+from fusiondesk import FusionDeskClient
+from fusiondesk.exceptions import FusionDeskError, NotFoundError, ValidationError
+
+client = FusionDeskClient(api_key=os.environ['FUSIONDESK_API_KEY'])
+
+try:
+    ticket = client.tickets.get('tkt_does_not_exist')
+
+except NotFoundError as e:
+    # Subclass of FusionDeskError raised on 404 responses
+    print(f'Ticket not found: {e.message}')
+
+except ValidationError as e:
+    # Subclass raised on 422 responses
+    for field, messages in e.errors.items():
+        print(f'  {field}: {", ".join(messages)}')
+
+except FusionDeskError as e:
+    # Catch-all for other API errors
+    print(f'API error {e.status_code}: {e.message}')
+```

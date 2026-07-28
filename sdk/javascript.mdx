@@ -1,0 +1,208 @@
+---
+title: "FusionDesk JavaScript and TypeScript SDK Reference"
+sidebarTitle: "JavaScript SDK"
+description: "Explore the FusionDesk JavaScript SDK to manage tickets, projects, tasks, and users with full TypeScript support in Node.js applications."
+---
+
+The FusionDesk JavaScript SDK is a fully typed Node.js library that wraps the FusionDesk REST API. It ships with first-class TypeScript support — every request parameter and response object has an explicit type definition — so your editor provides autocompletion and catches type mismatches at compile time. The SDK targets Node.js 18 and above and works in any server-side JavaScript runtime that supports the Fetch API.
+
+## Installation
+
+```bash
+npm install @fusiondesk/sdk
+```
+
+## Initialization
+
+Import `FusionDeskClient` and construct a single instance with your API key. Reuse this instance across your entire application to benefit from connection pooling and shared retry state.
+
+```typescript
+import { FusionDeskClient } from '@fusiondesk/sdk';
+
+const client = new FusionDeskClient({
+  apiKey: process.env.FUSIONDESK_API_KEY,
+  // Optional: override retry behaviour
+  maxRetries: 3,
+  timeout: 30_000, // ms
+});
+```
+
+## Core Types
+
+The following interfaces describe the primary objects you will work with throughout the SDK.
+
+```typescript
+interface Ticket {
+  id: string;
+  subject: string;
+  description: string;
+  status: 'open' | 'in_progress' | 'pending' | 'resolved' | 'closed';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  assignee_id: string | null;
+  project_id: string | null;
+  tags: string[];
+  created_at: string; // ISO 8601
+  updated_at: string; // ISO 8601
+}
+
+interface Project {
+  id: string;
+  name: string;
+  description: string;
+  status: 'active' | 'on_hold' | 'completed' | 'archived';
+  owner_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface ListOptions {
+  limit?: number;       // max 100, default 20
+  cursor?: string;      // pagination cursor from previous response
+  status?: Ticket['status'];
+  priority?: Ticket['priority'];
+  assignee_id?: string;
+  project_id?: string;
+}
+```
+
+## Tickets
+
+### List tickets
+
+Retrieve a paginated list of tickets. Pass a `ListOptions` object to filter results.
+
+```typescript
+const page = await client.tickets.list({
+  status: 'open',
+  priority: 'high',
+  limit: 50,
+});
+
+console.log(`Fetched ${page.data.length} tickets`);
+console.log('Next cursor:', page.meta.next_cursor);
+
+page.data.forEach((ticket: Ticket) => {
+  console.log(`[${ticket.priority.toUpperCase()}] ${ticket.subject}`);
+});
+```
+
+### Create a ticket
+
+```typescript
+const ticket = await client.tickets.create({
+  subject: 'Login page returning 500 error',
+  description: 'Users are unable to log in. The server returns HTTP 500.',
+  priority: 'urgent',
+  tags: ['auth', 'production'],
+  assignee_id: 'usr_01hx9k2m3n4p',
+});
+
+console.log('Created ticket:', ticket.id);
+// → Created ticket: tkt_01hx9k2m3n4p
+```
+
+### Get a ticket
+
+```typescript
+const ticket = await client.tickets.get('tkt_01hx9k2m3n4p');
+
+console.log(`${ticket.subject} — ${ticket.status}`);
+```
+
+### Update a ticket
+
+```typescript
+const updated = await client.tickets.update('tkt_01hx9k2m3n4p', {
+  status: 'in_progress',
+  assignee_id: 'usr_02hy0l3n5q6r',
+  priority: 'high',
+});
+
+console.log('Updated at:', updated.updated_at);
+```
+
+### Delete a ticket
+
+```typescript
+await client.tickets.delete('tkt_01hx9k2m3n4p');
+console.log('Ticket deleted');
+```
+
+## Projects
+
+### List projects
+
+```typescript
+const page = await client.projects.list({ limit: 20 });
+
+page.data.forEach((project: Project) => {
+  console.log(`${project.name} (${project.status})`);
+});
+```
+
+### Create a project
+
+```typescript
+const project = await client.projects.create({
+  name: 'Platform Reliability Q3',
+  description: 'Track all reliability and on-call tickets for Q3.',
+  owner_id: 'usr_01hx9k2m3n4p',
+});
+
+console.log('Project ID:', project.id);
+```
+
+### Get a project
+
+```typescript
+const project = await client.projects.get('prj_01hx9k2m3n4p');
+console.log(project.name, '—', project.status);
+```
+
+## Pagination
+
+Every list method returns a page object with a `meta.next_cursor` property. The SDK also exposes an async iterator that fetches subsequent pages automatically, so you can iterate over every item without manually tracking cursors.
+
+```typescript
+// Iterate over every open ticket across all pages
+for await (const ticket of client.tickets.iterate({ status: 'open' })) {
+  console.log(ticket.id, ticket.subject);
+}
+```
+
+<Tip>
+  Use `iterate()` when you need to process a full result set in bulk — for example, exporting tickets to a data warehouse or building a report. For UI-driven paginated lists, use `list()` directly and pass `cursor` from `meta.next_cursor` with each request.
+</Tip>
+
+## Error Handling
+
+All SDK methods throw a `FusionDeskError` when the API returns a non-2xx response. Catch this error to inspect the HTTP status code and structured error message.
+
+```typescript
+import { FusionDeskClient, FusionDeskError } from '@fusiondesk/sdk';
+
+const client = new FusionDeskClient({
+  apiKey: process.env.FUSIONDESK_API_KEY,
+});
+
+try {
+  const ticket = await client.tickets.get('tkt_does_not_exist');
+} catch (err) {
+  if (err instanceof FusionDeskError) {
+    console.error(`API error ${err.statusCode}: ${err.message}`);
+    // e.g. "API error 404: Ticket not found"
+
+    if (err.statusCode === 404) {
+      // Handle missing resource
+    }
+
+    if (err.statusCode === 422) {
+      // Inspect validation errors
+      console.error('Validation errors:', err.errors);
+    }
+  } else {
+    // Re-throw unexpected errors (network failure, etc.)
+    throw err;
+  }
+}
+```

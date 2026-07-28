@@ -1,0 +1,205 @@
+---
+title: "REST API Endpoints for Reports"
+sidebarTitle: "Reports"
+description: "Fetch ticket summary, SLA compliance, and agent performance reports from FusionDesk programmatically using the Reports REST API endpoints."
+---
+
+The Reports API surfaces pre-aggregated analytics from your FusionDesk workspace so you can embed key metrics into custom dashboards, automated digests, or business-intelligence tools — without writing complex queries yourself. All report endpoints are read-only and accept ISO 8601 date ranges to scope the data you retrieve.
+
+<Note>
+  All requests must include the `Authorization: Bearer <api_key>` header. Report data is scoped to your workspace and refreshed every five minutes.
+</Note>
+
+---
+
+## GET /reports/tickets
+
+Retrieve a time-series summary of ticket volume broken down by status. Use the `group_by` parameter to control the granularity of the returned buckets.
+
+<ParamField query="from" type="string" required>
+  Start of the reporting period in ISO 8601 date format (e.g., `2025-05-01`). Inclusive.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the reporting period in ISO 8601 date format (e.g., `2025-05-31`). Inclusive.
+</ParamField>
+
+<ParamField query="group_by" type="string" default="day">
+  Granularity of the time buckets. Accepted values: `day`, `week`, `month`.
+</ParamField>
+
+```bash
+curl -X GET "https://api.fusiondesk.in/v1/reports/tickets?from=2025-05-01&to=2025-05-31&group_by=week" \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json"
+```
+
+```json
+{
+  "data": [
+    {
+      "date": "2025-04-28",
+      "total": 87,
+      "open": 22,
+      "resolved": 51,
+      "closed": 14
+    },
+    {
+      "date": "2025-05-05",
+      "total": 104,
+      "open": 30,
+      "resolved": 60,
+      "closed": 14
+    },
+    {
+      "date": "2025-05-12",
+      "total": 93,
+      "open": 18,
+      "resolved": 62,
+      "closed": 13
+    },
+    {
+      "date": "2025-05-19",
+      "total": 110,
+      "open": 35,
+      "resolved": 58,
+      "closed": 17
+    },
+    {
+      "date": "2025-05-26",
+      "total": 78,
+      "open": 20,
+      "resolved": 45,
+      "closed": 13
+    }
+  ]
+}
+```
+
+<ResponseField name="data" type="array">
+  Array of time-bucketed ticket summary objects, ordered chronologically.
+
+  <Expandable title="Ticket summary bucket fields">
+    <ResponseField name="date" type="string">Start date of the bucket in `YYYY-MM-DD` format. For `group_by=week`, this is the Monday that begins the week; for `group_by=month`, it is the first day of the month.</ResponseField>
+    <ResponseField name="total" type="integer">Total number of tickets that were active or created during this period.</ResponseField>
+    <ResponseField name="open" type="integer">Number of tickets with `open` status at the end of the bucket.</ResponseField>
+    <ResponseField name="resolved" type="integer">Number of tickets moved to `resolved` status during this bucket.</ResponseField>
+    <ResponseField name="closed" type="integer">Number of tickets moved to `closed` status during this bucket.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Tip>
+  Use `group_by=month` when building executive dashboards that cover quarterly trends. Switch to `group_by=day` for operational views where granular visibility matters.
+</Tip>
+
+---
+
+## GET /reports/sla
+
+Retrieve an SLA compliance summary for a given date range. This report shows how many tickets breached their SLA targets and calculates an overall compliance rate for your workspace.
+
+<ParamField query="from" type="string" required>
+  Start of the reporting period in ISO 8601 date format (e.g., `2025-05-01`). Inclusive.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the reporting period in ISO 8601 date format (e.g., `2025-05-31`). Inclusive.
+</ParamField>
+
+```bash
+curl -X GET "https://api.fusiondesk.in/v1/reports/sla?from=2025-05-01&to=2025-05-31" \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json"
+```
+
+```json
+{
+  "data": {
+    "total_tickets": 472,
+    "breached": 38,
+    "compliance_rate": 91.95
+  }
+}
+```
+
+<ResponseField name="data" type="object">
+  SLA compliance summary for the requested period.
+
+  <Expandable title="SLA report fields">
+    <ResponseField name="total_tickets" type="integer">Total number of tickets evaluated for SLA compliance during the period.</ResponseField>
+    <ResponseField name="breached" type="integer">Number of tickets that violated at least one SLA target (first response time or resolution time) during the period.</ResponseField>
+    <ResponseField name="compliance_rate" type="number">Percentage of tickets that met all SLA targets, expressed as a float (e.g., `91.95` means 91.95% compliance).</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  SLA policies are configured in your FusionDesk workspace settings. Tickets without an applicable SLA policy are excluded from the `total_tickets` count in this report.
+</Note>
+
+---
+
+## GET /reports/agents
+
+Retrieve a performance summary for one or all agents in your workspace. This report surfaces resolution throughput, average resolution speed, and customer satisfaction scores.
+
+<ParamField query="from" type="string" required>
+  Start of the reporting period in ISO 8601 date format (e.g., `2025-05-01`). Inclusive.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the reporting period in ISO 8601 date format (e.g., `2025-05-31`). Inclusive.
+</ParamField>
+
+<ParamField query="agent_id" type="string">
+  Limit the report to a single agent by their user ID. When omitted, the response contains one entry for every agent who handled at least one ticket in the specified period.
+</ParamField>
+
+```bash
+curl -X GET "https://api.fusiondesk.in/v1/reports/agents?from=2025-05-01&to=2025-05-31" \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json"
+```
+
+```json
+{
+  "data": [
+    {
+      "agent_id": "usr_04ABCDEF1234",
+      "name": "Priya Sharma",
+      "tickets_resolved": 94,
+      "avg_resolution_time_hours": 3.7,
+      "csat_score": 4.8
+    },
+    {
+      "agent_id": "usr_07GHIJKL5678",
+      "name": "Arjun Mehta",
+      "tickets_resolved": 81,
+      "avg_resolution_time_hours": 5.2,
+      "csat_score": 4.5
+    },
+    {
+      "agent_id": "usr_11MNOPQR9012",
+      "name": "Sara Nair",
+      "tickets_resolved": 67,
+      "avg_resolution_time_hours": 4.1,
+      "csat_score": 4.6
+    }
+  ]
+}
+```
+
+<ResponseField name="data" type="array">
+  Array of agent performance objects, one per agent, for the requested period.
+
+  <Expandable title="Agent performance fields">
+    <ResponseField name="agent_id" type="string">Unique ID of the agent.</ResponseField>
+    <ResponseField name="name" type="string">Full display name of the agent.</ResponseField>
+    <ResponseField name="tickets_resolved" type="integer">Total number of tickets the agent moved to `resolved` or `closed` status during the period.</ResponseField>
+    <ResponseField name="avg_resolution_time_hours" type="number">Mean time in hours from ticket creation to resolution for all tickets handled by this agent during the period.</ResponseField>
+    <ResponseField name="csat_score" type="number">Average customer satisfaction score on a 1–5 scale, based on post-resolution surveys submitted during the period. `null` if no surveys were received.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Tip>
+  Pair this endpoint with [GET /reports/sla](/api/reports#get-reportssla) to identify agents whose high resolution volume may be correlating with increased SLA breaches — a signal that workload rebalancing may be needed.
+</Tip>

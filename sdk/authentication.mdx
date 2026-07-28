@@ -1,0 +1,69 @@
+---
+title: "Authenticate the FusionDesk SDK with an API Key"
+sidebarTitle: "Authentication"
+description: "Initialize the FusionDesk SDK client with your API key to authenticate all requests automatically in JavaScript and Python applications."
+---
+
+Authentication in the FusionDesk SDK is handled once at initialization time. You pass your API key when you construct the client, and every subsequent request the client makes — tickets, projects, webhooks, reports — automatically includes that key in the `Authorization` header. You never need to attach credentials to individual calls.
+
+## Initializing the Client
+
+Create a single client instance at application startup and reuse it throughout your code. The examples below read the API key from an environment variable, which is the recommended approach.
+
+<CodeGroup>
+
+```typescript JavaScript
+import { FusionDeskClient } from '@fusiondesk/sdk';
+
+const client = new FusionDeskClient({
+  apiKey: process.env.FUSIONDESK_API_KEY,
+});
+```
+
+```python Python
+import os
+from fusiondesk import FusionDeskClient
+
+client = FusionDeskClient(
+    api_key=os.environ['FUSIONDESK_API_KEY']
+)
+```
+
+</CodeGroup>
+
+## Environment Variables
+
+Store your API key in an environment variable named `FUSIONDESK_API_KEY`. This keeps credentials out of your source code and makes it straightforward to use different keys across environments.
+
+<Steps>
+  <Step title="Create or open your environment file">
+    For local development, add the variable to a `.env` file at the root of your project. Use your platform's secret manager (AWS Secrets Manager, Doppler, Vercel Environment Variables, etc.) for staging and production.
+  </Step>
+  <Step title="Set the variable">
+    ```bash
+    FUSIONDESK_API_KEY=fd_live_xxxxxxxxxxxxxxxxxxxx
+    ```
+  </Step>
+  <Step title="Load it in your application">
+    In Node.js, use a package such as `dotenv`. In Python, `python-dotenv` or your deployment platform will handle injection automatically.
+  </Step>
+</Steps>
+
+## Test vs. Production Keys
+
+FusionDesk issues two categories of API key, each with a distinct prefix:
+
+| Key type | Prefix | Behaviour |
+|---|---|---|
+| Test | `fd_test_` | Operates against isolated test data; no real notifications or SLA triggers fire |
+| Production | `fd_live_` | Operates against live data; all side effects (emails, webhooks, SLA timers) are active |
+
+You can freely create and rotate both key types from the **Settings → API Keys** page in the FusionDesk dashboard. Use test keys in development and CI, and reserve live keys for your production environment.
+
+<Warning>
+  Never hardcode an API key directly in your source code or commit it to version control. Anyone with access to your repository would be able to authenticate as your account. Always read keys from environment variables or a secrets manager.
+</Warning>
+
+<Note>
+  The SDK automatically retries requests that receive a `429 Too Many Requests` response. It uses exponential backoff with jitter, so a burst of requests that exceeds your plan's rate limit will resolve itself without any extra code on your part. You can configure the maximum number of retries and the initial backoff delay in the client options.
+</Note>

@@ -1,0 +1,249 @@
+---
+title: "REST API Endpoints for Projects"
+sidebarTitle: "Projects"
+description: "Create and manage FusionDesk projects through the REST API. Set team members, due dates, and project status programmatically."
+---
+
+The Projects API lets you create and manage the high-level containers that group related work in FusionDesk. Use it to automate project provisioning during onboarding flows, synchronize project status with external project-management tools, or build reporting pipelines that track progress across your entire portfolio.
+
+<Note>
+  All requests must include the `Authorization: Bearer <api_key>` header. Requests without a valid API key return `401 Unauthorized`.
+</Note>
+
+---
+
+## GET /projects
+
+Retrieve a paginated list of all projects in your workspace. Use the `status` filter to separate active work from archived records.
+
+<ParamField query="status" type="string">
+  Filter by project status. Accepted values: `active`, `archived`.
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number for paginated results.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="25">
+  Number of projects per page. Maximum value is `100`.
+</ParamField>
+
+```bash
+curl -X GET "https://api.fusiondesk.in/v1/projects?status=active&page=1&limit=25" \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "prj_03LMNOPQRST56UVWXYZ12345",
+      "name": "Q3 Infrastructure Migration",
+      "description": "Migrate all production services from AWS us-east-1 to multi-region active-active setup.",
+      "status": "active",
+      "due_date": "2025-09-30",
+      "member_ids": ["usr_04ABCDEF1234", "usr_07GHIJKL5678"],
+      "task_count": 42,
+      "created_at": "2025-05-15T08:00:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 25,
+    "total": 8
+  }
+}
+```
+
+<ResponseField name="data" type="array">
+  Array of project objects matching the applied filters.
+
+  <Expandable title="Project object fields">
+    <ResponseField name="id" type="string">Unique identifier for the project.</ResponseField>
+    <ResponseField name="name" type="string">Display name of the project.</ResponseField>
+    <ResponseField name="description" type="string">Optional description of the project's scope and goals.</ResponseField>
+    <ResponseField name="status" type="string">Current project status: `active` or `archived`.</ResponseField>
+    <ResponseField name="due_date" type="string">Target completion date in `YYYY-MM-DD` format. `null` if not set.</ResponseField>
+    <ResponseField name="member_ids" type="array">Array of user IDs who are members of this project.</ResponseField>
+    <ResponseField name="task_count" type="integer">Total number of tasks associated with this project.</ResponseField>
+    <ResponseField name="created_at" type="string">ISO 8601 timestamp of when the project was created.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta.page" type="integer">Current page number.</ResponseField>
+<ResponseField name="meta.limit" type="integer">Number of results per page.</ResponseField>
+<ResponseField name="meta.total" type="integer">Total number of projects matching the query.</ResponseField>
+
+---
+
+## POST /projects
+
+Create a new project in your workspace. Only a `name` is required; you can add members and a due date at creation time or update the project later.
+
+<ParamField body="name" type="string" required>
+  Display name for the project. Maximum 150 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A brief description of the project's purpose and scope. Supports plain text or Markdown.
+</ParamField>
+
+<ParamField body="due_date" type="string">
+  Target completion date in ISO 8601 format (e.g., `2025-09-30`).
+</ParamField>
+
+<ParamField body="member_ids" type="array">
+  Array of user IDs to add as project members on creation (e.g., `["usr_04ABCDEF1234", "usr_07GHIJKL5678"]`).
+</ParamField>
+
+```bash
+curl -X POST "https://api.fusiondesk.in/v1/projects" \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Customer Portal Redesign",
+    "description": "Revamp the self-service customer portal with a new design system and improved accessibility.",
+    "due_date": "2025-10-15",
+    "member_ids": ["usr_04ABCDEF1234", "usr_07GHIJKL5678", "usr_11MNOPQR9012"]
+  }'
+```
+
+```json
+{
+  "data": {
+    "id": "prj_08STUVWXYZ34ABCDEF678901",
+    "name": "Customer Portal Redesign",
+    "description": "Revamp the self-service customer portal with a new design system and improved accessibility.",
+    "status": "active",
+    "due_date": "2025-10-15",
+    "member_ids": ["usr_04ABCDEF1234", "usr_07GHIJKL5678", "usr_11MNOPQR9012"],
+    "task_count": 0,
+    "created_at": "2025-06-04T10:30:00Z"
+  }
+}
+```
+
+<ResponseField name="data" type="object">
+  The newly created project object. Newly created projects always have a `status` of `active` and a `task_count` of `0`.
+</ResponseField>
+
+<Tip>
+  After creating a project, use the [Tasks API](/api/tasks) to populate it with tasks and assign owners and deadlines.
+</Tip>
+
+---
+
+## GET /projects/\{id\}
+
+Fetch the full details of a single project by its unique ID.
+
+<ParamField path="id" type="string" required>
+  The unique project ID (e.g., `prj_03LMNOPQRST56UVWXYZ12345`).
+</ParamField>
+
+```bash
+curl -X GET "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345" \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json"
+```
+
+```json
+{
+  "data": {
+    "id": "prj_03LMNOPQRST56UVWXYZ12345",
+    "name": "Q3 Infrastructure Migration",
+    "description": "Migrate all production services from AWS us-east-1 to multi-region active-active setup.",
+    "status": "active",
+    "due_date": "2025-09-30",
+    "member_ids": ["usr_04ABCDEF1234", "usr_07GHIJKL5678"],
+    "task_count": 42,
+    "created_at": "2025-05-15T08:00:00Z"
+  }
+}
+```
+
+<ResponseField name="data" type="object">
+  Full project object for the requested ID. Returns `404 Not Found` if the project does not exist or belongs to a different workspace.
+</ResponseField>
+
+---
+
+## PUT /projects/\{id\}
+
+Update one or more fields on an existing project. Only the fields you include in the request body are changed; omitted fields retain their current values.
+
+<ParamField path="id" type="string" required>
+  The unique ID of the project to update.
+</ParamField>
+
+<ParamField body="name" type="string">
+  Updated display name for the project.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Updated description of the project's scope and goals.
+</ParamField>
+
+<ParamField body="due_date" type="string">
+  Updated target completion date in ISO 8601 format. Pass `null` to remove the due date.
+</ParamField>
+
+<ParamField body="status" type="string">
+  New status for the project. Accepted values: `active`, `archived`.
+</ParamField>
+
+<ParamField body="member_ids" type="array">
+  Full replacement list of member user IDs. This overwrites the existing members list.
+</ParamField>
+
+```bash
+curl -X PUT "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345" \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "due_date": "2025-10-15",
+    "status": "active",
+    "member_ids": ["usr_04ABCDEF1234", "usr_07GHIJKL5678", "usr_15STUVWX3456"]
+  }'
+```
+
+```json
+{
+  "data": {
+    "id": "prj_03LMNOPQRST56UVWXYZ12345",
+    "name": "Q3 Infrastructure Migration",
+    "description": "Migrate all production services from AWS us-east-1 to multi-region active-active setup.",
+    "status": "active",
+    "due_date": "2025-10-15",
+    "member_ids": ["usr_04ABCDEF1234", "usr_07GHIJKL5678", "usr_15STUVWX3456"],
+    "task_count": 42,
+    "created_at": "2025-05-15T08:00:00Z"
+  }
+}
+```
+
+<ResponseField name="data" type="object">
+  The full, updated project object reflecting all applied changes.
+</ResponseField>
+
+---
+
+## DELETE /projects/\{id\}
+
+Permanently delete a project and all of its associated tasks. This action is irreversible.
+
+<ParamField path="id" type="string" required>
+  The unique ID of the project to delete.
+</ParamField>
+
+```bash
+curl -X DELETE "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345" \
+  -H "Authorization: Bearer <api_key>"
+```
+
+A successful deletion returns `204 No Content` with an empty response body.
+
+<Warning>
+  Deleting a project permanently removes all tasks nested within it. This cannot be undone. To preserve the project history, set `status` to `archived` instead of deleting it.
+</Warning>
