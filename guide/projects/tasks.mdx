@@ -1,7 +1,7 @@
 ---
 title: "Create and Assign Tasks Within FusionDesk Projects"
 sidebarTitle: "Tasks"
-description: "Add tasks to FusionDesk projects, assign them to team members, set deadlines, and track completion status through to delivery."
+description: "Add tasks to FusionDesk projects, assign them to team members, set due dates and priorities, and track completion status through to delivery."
 ---
 
 Tasks are the building blocks of every project in FusionDesk. Each task represents a discrete unit of work — something that can be owned, tracked, and completed. By breaking project goals into tasks, you give your team clear action items, visible ownership, and measurable progress. This guide covers everything you need to create, manage, and close out tasks effectively.
@@ -18,7 +18,7 @@ Tasks are the building blocks of every project in FusionDesk. Each task represen
   <Step title="Fill in the task details">
     Complete the following fields in the task creation panel:
 
-    - **Title** — a short, action-oriented name for the task (e.g., *Set up staging environment*).
+    - **Title** — a short, action-oriented name for the task (e.g., *Write onboarding email copy*).
     - **Description** — additional context, acceptance criteria, or notes. Supports rich text, code blocks, and inline images.
     - **Assignee** — the team member responsible for completing the task.
     - **Due Date** — the date by which the task should be finished.
@@ -28,6 +28,37 @@ Tasks are the building blocks of every project in FusionDesk. Each task represen
     Click **Create Task**. The task appears on the project board in the **To Do** column and the assignee receives a notification.
   </Step>
 </Steps>
+
+You can also create a task via the API by posting to the project's tasks endpoint:
+
+```bash
+curl -X POST https://api.fusiondesk.in/v1/projects/proj_abc123/tasks \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Write onboarding email copy",
+    "description": "Draft the three-email welcome sequence for new sign-ups.",
+    "assignee_id": "usr_01",
+    "priority": "high",
+    "due_date": "2025-07-15"
+  }'
+```
+
+A successful response returns the new task object:
+
+```json
+{
+  "id": "task_xyz789",
+  "title": "Write onboarding email copy",
+  "description": "Draft the three-email welcome sequence for new sign-ups.",
+  "status": "todo",
+  "priority": "high",
+  "assignee_id": "usr_01",
+  "project_id": "proj_abc123",
+  "due_date": "2025-07-15",
+  "created_at": "2025-06-01T10:30:00Z"
+}
+```
 
 ## Task Fields Reference
 
@@ -41,9 +72,6 @@ Every task in FusionDesk supports the following fields.
 | **Due Date** | The target completion date. Overdue tasks are highlighted in red. |
 | **Priority** | The urgency level: **Urgent**, **High**, **Medium**, or **Low**. |
 | **Status** | The current stage of the task: **To Do**, **In Progress**, **Blocked**, or **Done**. |
-| **Labels** | Optional tags for categorising tasks by theme, component, or team. |
-| **Attachments** | Files or links relevant to the task (images, documents, URLs). |
-| **Subtasks** | Child tasks that break the parent task into smaller steps. |
 
 ## Task Statuses
 
@@ -64,23 +92,18 @@ Each task moves through a defined set of statuses that reflect its current state
   </Card>
 </CardGroup>
 
-## Subtasks — Breaking a Task into Smaller Pieces
+The API represents these statuses as lowercase strings: `todo`, `in_progress`, `blocked`, and `done`. Use these values when creating or updating tasks programmatically.
 
-When a task is too large to track as a single item, break it into subtasks. Subtasks appear nested under the parent task and each can have its own assignee, due date, and status.
+To update a task's status via the API:
 
-<Steps>
-  <Step title="Open the parent task">
-    Click the task you want to break down to open its detail panel.
-  </Step>
-  <Step title="Add a subtask">
-    Scroll to the **Subtasks** section and click **+ Add Subtask**. Enter a title and press **Enter** to save. Repeat for each subtask.
-  </Step>
-  <Step title="Assign and schedule subtasks">
-    Click any subtask to expand it and fill in its **Assignee**, **Due Date**, and **Priority** just as you would for a regular task.
-  </Step>
-</Steps>
-
-The parent task's progress bar automatically reflects the percentage of subtasks marked as **Done**, giving you an at-a-glance view of overall completion.
+```bash
+curl -X PUT https://api.fusiondesk.in/v1/tasks/task_xyz789 \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "in_progress"
+  }'
+```
 
 ## Adding Comments and Attachments to Tasks
 
@@ -124,6 +147,29 @@ When you need to update multiple tasks at once, use bulk actions to save time.
     For destructive actions like **Delete**, FusionDesk displays a confirmation prompt. Review the count of affected tasks, then click **Confirm** to proceed.
   </Step>
 </Steps>
+
+## Retrieving and Deleting Tasks
+
+To fetch all tasks for a project, use the project's tasks endpoint:
+
+```bash
+curl https://api.fusiondesk.in/v1/projects/proj_abc123/tasks \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+To retrieve a single task by its ID:
+
+```bash
+curl https://api.fusiondesk.in/v1/tasks/task_xyz789 \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+To permanently delete a task:
+
+```bash
+curl -X DELETE https://api.fusiondesk.in/v1/tasks/task_xyz789 \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
 
 <Note>
   FusionDesk sends task notifications to assignees when a task is created, reassigned, updated, or moved to **Done**. Team members can manage their notification preferences under **Profile → Notification Settings** to control how and when they receive task alerts — including email digests, in-app notifications, and integrations with Slack or Microsoft Teams.

@@ -1,5 +1,5 @@
 ---
-title: "REST API Endpoints for Tasks"
+title: "FusionDesk Tasks API — Create, Assign & Track Tasks"
 sidebarTitle: "Tasks"
 description: "Create, assign, and update tasks within FusionDesk projects using the REST API. Track status, deadlines, and priorities programmatically."
 ---
@@ -7,7 +7,7 @@ description: "Create, assign, and update tasks within FusionDesk projects using 
 The Tasks API lets you manage granular units of work inside FusionDesk projects. Use it to automate task creation from external issue trackers, synchronize completion status across tools, bulk-assign work during sprint planning, or build custom progress views on top of your project data.
 
 <Note>
-  All requests must include the `Authorization: Bearer <api_key>` header. Task endpoints are always scoped to a specific project — make sure you have the correct `project_id` before making requests.
+  All requests must include the `Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx` header. Task endpoints that create or list tasks are scoped to a specific project — make sure you have the correct `project_id` before making those requests.
 </Note>
 
 ---
@@ -40,13 +40,15 @@ Retrieve a paginated list of tasks belonging to a specific project. Apply filter
   Number of tasks per page. Maximum value is `100`.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345/tasks?status=in_progress&priority=high&page=1&limit=25" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": [
     {
@@ -58,7 +60,8 @@ curl -X GET "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345/
       "assignee_id": "usr_04ABCDEF1234",
       "project_id": "prj_03LMNOPQRST56UVWXYZ12345",
       "due_date": "2025-07-20",
-      "created_at": "2025-06-01T11:00:00Z"
+      "created_at": "2025-06-01T11:00:00Z",
+      "updated_at": "2025-06-03T14:22:00Z"
     }
   ],
   "meta": {
@@ -68,6 +71,8 @@ curl -X GET "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345/
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="array">
   Array of task objects matching the applied filters.
@@ -82,6 +87,7 @@ curl -X GET "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345/
     <ResponseField name="project_id" type="string">ID of the project this task belongs to.</ResponseField>
     <ResponseField name="due_date" type="string">Target completion date in `YYYY-MM-DD` format. `null` if not set.</ResponseField>
     <ResponseField name="created_at" type="string">ISO 8601 timestamp of when the task was created.</ResponseField>
+    <ResponseField name="updated_at" type="string">ISO 8601 timestamp of the most recent update.</ResponseField>
   </Expandable>
 </ResponseField>
 
@@ -119,9 +125,11 @@ Create a new task inside a specific project. Only a `title` is required; you can
   Priority level for the task. Accepted values: `low`, `medium`, `high`, `urgent`.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X POST "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345/tasks" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Write runbook for database failover procedure",
@@ -132,7 +140,7 @@ curl -X POST "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "tsk_12OPQRSTUVWX90YZAB345678",
@@ -143,10 +151,13 @@ curl -X POST "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345
     "assignee_id": "usr_07GHIJKL5678",
     "project_id": "prj_03LMNOPQRST56UVWXYZ12345",
     "due_date": "2025-07-10",
-    "created_at": "2025-06-04T15:20:00Z"
+    "created_at": "2025-06-04T15:20:00Z",
+    "updated_at": "2025-06-04T15:20:00Z"
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   The newly created task object. New tasks always start with a `status` of `todo`.
@@ -166,13 +177,15 @@ Fetch the full details of a single task by its unique ID. You do not need to sup
   The unique task ID (e.g., `tsk_09ABCDEFGH78IJKLMN901234`).
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/tasks/tsk_09ABCDEFGH78IJKLMN901234" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "tsk_09ABCDEFGH78IJKLMN901234",
@@ -183,10 +196,13 @@ curl -X GET "https://api.fusiondesk.in/v1/tasks/tsk_09ABCDEFGH78IJKLMN901234" \
     "assignee_id": "usr_04ABCDEF1234",
     "project_id": "prj_03LMNOPQRST56UVWXYZ12345",
     "due_date": "2025-07-20",
-    "created_at": "2025-06-01T11:00:00Z"
+    "created_at": "2025-06-01T11:00:00Z",
+    "updated_at": "2025-06-03T14:22:00Z"
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   Full task object for the requested ID. Returns `404 Not Found` if the task does not exist or belongs to a different workspace.
@@ -226,9 +242,11 @@ Update one or more fields on an existing task. Only the fields you include in th
   Updated target completion date in ISO 8601 format. Pass `null` to remove the due date.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X PUT "https://api.fusiondesk.in/v1/tasks/tsk_09ABCDEFGH78IJKLMN901234" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "status": "done",
@@ -237,7 +255,7 @@ curl -X PUT "https://api.fusiondesk.in/v1/tasks/tsk_09ABCDEFGH78IJKLMN901234" \
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "tsk_09ABCDEFGH78IJKLMN901234",
@@ -248,10 +266,13 @@ curl -X PUT "https://api.fusiondesk.in/v1/tasks/tsk_09ABCDEFGH78IJKLMN901234" \
     "assignee_id": "usr_04ABCDEF1234",
     "project_id": "prj_03LMNOPQRST56UVWXYZ12345",
     "due_date": null,
-    "created_at": "2025-06-01T11:00:00Z"
+    "created_at": "2025-06-01T11:00:00Z",
+    "updated_at": "2025-06-04T17:05:33Z"
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   The full, updated task object reflecting all applied changes.
@@ -269,7 +290,7 @@ Permanently delete a task. This action is irreversible and decrements the parent
 
 ```bash
 curl -X DELETE "https://api.fusiondesk.in/v1/tasks/tsk_09ABCDEFGH78IJKLMN901234" \
-  -H "Authorization: Bearer <api_key>"
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx"
 ```
 
 A successful deletion returns `204 No Content` with an empty response body.

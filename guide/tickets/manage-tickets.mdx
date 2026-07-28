@@ -1,7 +1,7 @@
 ---
-title: "Manage and Resolve Tickets in FusionDesk"
+title: "How to Manage, Update, and Resolve Tickets in FusionDesk"
 sidebarTitle: "Manage Tickets"
-description: "Update ticket status, reassign tickets to agents, add notes, merge duplicates, and close resolved issues in FusionDesk."
+description: "Update ticket status, reassign tickets to agents, add internal notes, merge duplicates, filter your queue, and close resolved issues in FusionDesk."
 ---
 
 Once a ticket is open, your team's job is to move it forward — gathering context, communicating with the requester, delegating to the right agent, and ultimately resolving the issue. FusionDesk gives you a full set of tools to manage every ticket across its lifecycle: inline editing, internal notes, merge workflows, and powerful filters to keep your queue organized. This guide covers all of those actions in one place.
@@ -31,7 +31,7 @@ Tickets in FusionDesk move through a defined set of statuses from creation to cl
 
 After **Resolved**, a ticket moves to **Closed** automatically after the reopen window expires (default: 48 hours), or immediately if an agent manually closes it. The full flow is:
 
-```
+```text
 Open → In Progress → Pending → Resolved → Closed
 ```
 
@@ -96,6 +96,62 @@ You can update any field on a ticket directly from the ticket detail view. Chang
   </Tab>
 </Tabs>
 
+## Updating Tickets via API
+
+You can update any field on a ticket programmatically using the `PUT /tickets/{id}` endpoint. Send only the fields you want to change — any fields you omit remain unchanged.
+
+<CodeGroup>
+```bash cURL
+curl --request PUT \
+  --url https://api.fusiondesk.in/v1/tickets/tkt_xyz789 \
+  --header 'Authorization: Bearer <your_api_token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "status": "in_progress",
+    "priority": "urgent",
+    "assignee_id": "usr_def456"
+  }'
+```
+
+```python Python
+import requests
+
+url = "https://api.fusiondesk.in/v1/tickets/tkt_xyz789"
+headers = {
+    "Authorization": "Bearer <your_api_token>",
+    "Content-Type": "application/json"
+}
+payload = {
+    "status": "in_progress",
+    "priority": "urgent",
+    "assignee_id": "usr_def456"
+}
+
+response = requests.put(url, json=payload, headers=headers)
+print(response.json())
+```
+
+```js Node.js
+const response = await fetch("https://api.fusiondesk.in/v1/tickets/tkt_xyz789", {
+  method: "PUT",
+  headers: {
+    "Authorization": "Bearer <your_api_token>",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    status: "in_progress",
+    priority: "urgent",
+    assignee_id: "usr_def456"
+  })
+});
+
+const updated = await response.json();
+console.log(updated);
+```
+</CodeGroup>
+
+A successful response returns the full updated ticket object with a `200 OK` status.
+
 ## Merging Duplicate Tickets
 
 When multiple tickets describe the same issue — for example, several users reporting the same outage — you can merge them into a single primary ticket to avoid duplicated effort.
@@ -153,3 +209,11 @@ FusionDesk's queue view supports both quick filters and an advanced filter build
 | **SLA Status** | On track, At risk, Breached |
 
 Save any filter combination as a **View** by clicking **Save as View** after building your query. Saved views appear in the left sidebar for quick one-click access and can be shared with your entire team.
+
+You can also retrieve filtered ticket lists programmatically using the `GET /tickets` endpoint. The following query returns all open, high-priority tickets assigned to a specific agent:
+
+```bash cURL
+curl --request GET \
+  --url 'https://api.fusiondesk.in/v1/tickets?status=open&priority=high&assignee_id=usr_abc123&page=1&limit=25' \
+  --header 'Authorization: Bearer <your_api_token>'
+```

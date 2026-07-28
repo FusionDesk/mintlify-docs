@@ -1,13 +1,13 @@
 ---
-title: "REST API Endpoints for Webhooks"
+title: "FusionDesk Webhooks API — Register & Manage Events"
 sidebarTitle: "Webhooks"
-description: "Register and manage FusionDesk webhooks to receive real-time HTTP notifications when tickets, tasks, or projects change."
+description: "Register, list, and delete FusionDesk webhooks to receive real-time HTTP event notifications when tickets, tasks, or projects change in your workspace."
 ---
 
 Webhooks let you subscribe to real-time events in your FusionDesk workspace. Instead of polling the API to detect changes, you register an HTTPS endpoint that FusionDesk will `POST` a JSON payload to whenever a subscribed event fires. Use webhooks to trigger CI/CD pipelines when a project is created, sync ticket status to CRMs in real time, escalate SLA breaches to PagerDuty, or fan out notifications to Slack or Microsoft Teams.
 
 <Note>
-  All management requests must include the `Authorization: Bearer <api_key>` header. Webhook payloads are delivered to your endpoint without an `Authorization` header — use the HMAC signature instead to verify authenticity.
+  All management requests must include the `Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx` header. Webhook payloads are delivered to your endpoint without an `Authorization` header — use the HMAC signature instead to verify authenticity.
 </Note>
 
 ---
@@ -72,9 +72,11 @@ Register a new webhook endpoint. FusionDesk will immediately begin delivering ma
   An optional shared secret used to generate an HMAC-SHA256 signature on every delivery. Store this value securely — it is only returned in full on this creation response.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X POST "https://api.fusiondesk.in/v1/webhooks" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://hooks.yourapp.com/fusiondesk",
@@ -83,7 +85,7 @@ curl -X POST "https://api.fusiondesk.in/v1/webhooks" \
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "wh_16UVWXYZ90ABCDEF123456",
@@ -94,6 +96,8 @@ curl -X POST "https://api.fusiondesk.in/v1/webhooks" \
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data.id" type="string">Unique identifier for the registered webhook. Use this ID to delete the webhook later.</ResponseField>
 <ResponseField name="data.url" type="string">The destination URL registered for this webhook.</ResponseField>
@@ -107,13 +111,15 @@ curl -X POST "https://api.fusiondesk.in/v1/webhooks" \
 
 List all registered webhook endpoints in your workspace.
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/webhooks" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": [
     {
@@ -132,6 +138,8 @@ curl -X GET "https://api.fusiondesk.in/v1/webhooks" \
 }
 ```
 
+</CodeGroup>
+
 <ResponseField name="data" type="array">
   Array of registered webhook objects. Note that the `secret` field is redacted (`***`) in list responses for security reasons.
 </ResponseField>
@@ -148,7 +156,7 @@ Remove a registered webhook. FusionDesk will stop delivering events to the assoc
 
 ```bash
 curl -X DELETE "https://api.fusiondesk.in/v1/webhooks/wh_16UVWXYZ90ABCDEF123456" \
-  -H "Authorization: Bearer <api_key>"
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx"
 ```
 
 A successful deletion returns `204 No Content` with an empty response body.

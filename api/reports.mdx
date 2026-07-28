@@ -1,13 +1,13 @@
 ---
-title: "REST API Endpoints for Reports"
+title: "FusionDesk Reports API — Tickets, SLA & Agent Stats"
 sidebarTitle: "Reports"
-description: "Fetch ticket summary, SLA compliance, and agent performance reports from FusionDesk programmatically using the Reports REST API endpoints."
+description: "Pull ticket volume, SLA compliance, and agent performance analytics from FusionDesk programmatically. All report endpoints accept ISO 8601 date ranges."
 ---
 
 The Reports API surfaces pre-aggregated analytics from your FusionDesk workspace so you can embed key metrics into custom dashboards, automated digests, or business-intelligence tools — without writing complex queries yourself. All report endpoints are read-only and accept ISO 8601 date ranges to scope the data you retrieve.
 
 <Note>
-  All requests must include the `Authorization: Bearer <api_key>` header. Report data is scoped to your workspace and refreshed every five minutes.
+  All requests must include the `Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx` header. Report data is scoped to your workspace and refreshed every five minutes.
 </Note>
 
 ---
@@ -28,13 +28,15 @@ Retrieve a time-series summary of ticket volume broken down by status. Use the `
   Granularity of the time buckets. Accepted values: `day`, `week`, `month`.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/reports/tickets?from=2025-05-01&to=2025-05-31&group_by=week" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": [
     {
@@ -76,6 +78,8 @@ curl -X GET "https://api.fusiondesk.in/v1/reports/tickets?from=2025-05-01&to=202
 }
 ```
 
+</CodeGroup>
+
 <ResponseField name="data" type="array">
   Array of time-bucketed ticket summary objects, ordered chronologically.
 
@@ -106,13 +110,15 @@ Retrieve an SLA compliance summary for a given date range. This report shows how
   End of the reporting period in ISO 8601 date format (e.g., `2025-05-31`). Inclusive.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/reports/sla?from=2025-05-01&to=2025-05-31" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": {
     "total_tickets": 472,
@@ -121,6 +127,8 @@ curl -X GET "https://api.fusiondesk.in/v1/reports/sla?from=2025-05-01&to=2025-05
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   SLA compliance summary for the requested period.
@@ -154,13 +162,15 @@ Retrieve a performance summary for one or all agents in your workspace. This rep
   Limit the report to a single agent by their user ID. When omitted, the response contains one entry for every agent who handled at least one ticket in the specified period.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/reports/agents?from=2025-05-01&to=2025-05-31" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": [
     {
@@ -187,6 +197,8 @@ curl -X GET "https://api.fusiondesk.in/v1/reports/agents?from=2025-05-01&to=2025
   ]
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="array">
   Array of agent performance objects, one per agent, for the requested period.

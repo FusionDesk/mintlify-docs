@@ -1,7 +1,7 @@
 ---
 title: "FusionDesk JavaScript and TypeScript SDK Reference"
 sidebarTitle: "JavaScript SDK"
-description: "Explore the FusionDesk JavaScript SDK to manage tickets, projects, tasks, and users with full TypeScript support in Node.js applications."
+description: "Manage tickets and projects with the FusionDesk JavaScript SDK — fully typed, Node.js 18+, with pagination and built-in error handling."
 ---
 
 The FusionDesk JavaScript SDK is a fully typed Node.js library that wraps the FusionDesk REST API. It ships with first-class TypeScript support — every request parameter and response object has an explicit type definition — so your editor provides autocompletion and catches type mismatches at compile time. The SDK targets Node.js 18 and above and works in any server-side JavaScript runtime that supports the Fetch API.
@@ -157,6 +157,24 @@ console.log('Project ID:', project.id);
 ```typescript
 const project = await client.projects.get('prj_01hx9k2m3n4p');
 console.log(project.name, '—', project.status);
+```
+
+### Update a project
+
+```typescript
+const updated = await client.projects.update('prj_01hx9k2m3n4p', {
+  status: 'on_hold',
+  description: 'Paused for Q3 planning review.',
+});
+
+console.log('Project updated at:', updated.updated_at);
+```
+
+### Delete a project
+
+```typescript
+await client.projects.delete('prj_01hx9k2m3n4p');
+console.log('Project deleted');
 ```
 
 ## Pagination

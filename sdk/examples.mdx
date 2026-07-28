@@ -1,7 +1,7 @@
 ---
-title: "FusionDesk SDK Integration Examples and Use Cases"
+title: "FusionDesk SDK Examples — Tickets, Projects, Webhooks"
 sidebarTitle: "Examples"
-description: "Ready-to-use code examples for common FusionDesk SDK integration patterns: syncing tickets, auto-routing, reporting, and webhook handling."
+description: "Ready-to-use code examples for common FusionDesk SDK patterns: syncing tickets, auto-routing contact forms, building reports, and handling webhooks."
 ---
 
 The examples below are complete, runnable integrations that cover the most common patterns developers build on top of FusionDesk. Each one is self-contained — copy it into your project, swap in your API credentials, and adapt it to your requirements. All examples assume you have already installed the relevant SDK (`npm install @fusiondesk/sdk` or `pip install fusiondesk`).
@@ -13,7 +13,7 @@ The examples below are complete, runnable integrations that cover the most commo
 This script polls the FusionDesk API for all tickets updated since the last sync run and upserts them into a PostgreSQL table. Run it on a schedule (cron, GitHub Actions, etc.) to keep a local replica of your ticket data for reporting or analytics.
 
 ```typescript
-import { FusionDeskClient, Ticket } from '@fusiondesk/sdk';
+import { FusionDeskClient } from '@fusiondesk/sdk';
 import { Pool } from 'pg';
 
 const client = new FusionDeskClient({
@@ -134,69 +134,53 @@ if __name__ == '__main__':
 
 ---
 
-## Generate a Weekly SLA Compliance Report
+## Build a Ticket Summary Report by Priority
 
-This script pulls last week's SLA compliance data from the FusionDesk Reports API, formats it as a plain-text summary, and emails it to a distribution list using SMTP. Schedule it weekly with cron or a task queue.
+This script iterates all open tickets using the SDK's pagination iterator, groups the results by priority, and prints a summary table. Run it on a schedule or pipe its output to a Slack channel or email for a quick team health-check.
 
 ```python
 import os
-import smtplib
-from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
+from collections import defaultdict
 from fusiondesk import FusionDeskClient
 from fusiondesk.exceptions import FusionDeskError
 
 client = FusionDeskClient(api_key=os.environ['FUSIONDESK_API_KEY'])
 
-def build_report() -> str:
-    now   = datetime.now(timezone.utc)
-    start = (now - timedelta(days=7)).isoformat()
-    end   = now.isoformat()
+PRIORITY_ORDER = ['urgent', 'high', 'medium', 'low']
 
-    report = client.reports.sla(period_start=start, period_end=end)
+def build_open_ticket_report() -> str:
+    counts: dict[str, int] = defaultdict(int)
+    total = 0
+
+    for ticket in client.tickets.iterate(status='open'):
+        counts[ticket.priority] += 1
+        total += 1
 
     lines = [
-        f'FusionDesk Weekly SLA Report',
-        f'Period : {start[:10]} → {end[:10]}',
-        f'',
-        f'Total tickets    : {report.total_tickets}',
-        f'Within SLA       : {report.within_sla}  ({report.compliance_pct:.1f}%)',
-        f'SLA breached     : {report.breached}',
-        f'',
-        f'Breakdown by priority:',
+        'Open Ticket Summary',
+        '=' * 30,
+        f'{"Priority":<12} {"Count":>6}',
+        '-' * 20,
     ]
 
-    for row in report.by_priority:
-        lines.append(
-            f'  {row.priority:<10} — {row.compliance_pct:.1f}% compliant '
-            f'({row.within_sla}/{row.total})'
-        )
+    for priority in PRIORITY_ORDER:
+        lines.append(f'{priority:<12} {counts.get(priority, 0):>6}')
+
+    lines += [
+        '-' * 20,
+        f'{"TOTAL":<12} {total:>6}',
+    ]
 
     return '\n'.join(lines)
 
-def send_email(body: str) -> None:
-    msg = EmailMessage()
-    msg['Subject'] = f'Weekly SLA Report — {datetime.now().strftime("%Y-%m-%d")}'
-    msg['From']    = os.environ['REPORT_FROM_EMAIL']
-    msg['To']      = os.environ['REPORT_TO_EMAILS']   # comma-separated
-    msg.set_content(body)
-
-    with smtplib.SMTP(os.environ['SMTP_HOST'], int(os.environ.get('SMTP_PORT', 587))) as smtp:
-        smtp.starttls()
-        smtp.login(os.environ['SMTP_USER'], os.environ['SMTP_PASSWORD'])
-        smtp.send_message(msg)
-        print('Report sent.')
-
 if __name__ == '__main__':
     try:
-        report_body = build_report()
-        print(report_body)
-        send_email(report_body)
+        print(build_open_ticket_report())
     except FusionDeskError as e:
-        print(f'Failed to fetch SLA report: {e.status_code} {e.message}')
+        print(f'Failed to fetch tickets: {e.status_code} {e.message}')
 ```
 
-**What it does:** Queries the `/reports/sla` endpoint for the trailing seven days, formats a plain-text compliance summary broken down by priority, and dispatches it via SMTP. Adjust `REPORT_TO_EMAILS` to a comma-separated list of recipients for your team distribution list.
+**What it does:** Streams every open ticket across all pages using `iterate()`, tallies counts by priority level, and prints a formatted summary. Swap out `print()` for your preferred delivery method — SMTP, Slack, or a monitoring dashboard.
 
 ---
 

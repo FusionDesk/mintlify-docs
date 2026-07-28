@@ -1,10 +1,10 @@
 ---
-title: "Handle FusionDesk Webhook Events with the SDK"
+title: "FusionDesk Webhook Events — Verification and Handling"
 sidebarTitle: "Webhooks"
-description: "Use the FusionDesk SDK to verify webhook signatures and parse incoming events from FusionDesk in JavaScript and Python applications."
+description: "Use the FusionDesk SDK to verify webhook signatures and handle real-time ticket and project events in JavaScript and Python applications."
 ---
 
-Webhooks let your application receive real-time notifications when things happen inside FusionDesk — a ticket is created, an SLA deadline is breached, a task is completed — without polling the API. FusionDesk sends an HTTP `POST` request to your registered endpoint with a JSON payload describing the event. The SDK provides a `WebhookHandler` class that verifies the request signature and parses the payload into a typed event object.
+Webhooks let your application receive real-time notifications when things happen inside FusionDesk — a ticket is created, an SLA deadline is breached, a project is created — without polling the API. FusionDesk sends an HTTP `POST` request to your registered endpoint with a JSON payload describing the event. The SDK provides a `WebhookHandler` class that verifies the request signature and parses the payload into a typed event object.
 
 ## Available Events
 
@@ -13,8 +13,6 @@ Webhooks let your application receive real-time notifications when things happen
 | `ticket.created` | A new ticket is opened |
 | `ticket.updated` | Any field on a ticket changes |
 | `ticket.closed` | A ticket's status moves to `closed` |
-| `task.created` | A task is added to a ticket or project |
-| `task.completed` | A task is marked as complete |
 | `project.created` | A new project is created |
 | `sla.breached` | A ticket exceeds its SLA response or resolution deadline |
 
@@ -89,7 +87,7 @@ app.listen(3000);
 import os
 from flask import Flask, request
 from fusiondesk.webhooks import WebhookHandler
-from fusiondesk.exceptions import WebhookVerificationError
+from fusiondesk.exceptions import FusionDeskError
 
 app = Flask(__name__)
 
@@ -123,7 +121,7 @@ def handle_webhook():
 
         return '', 200
 
-    except WebhookVerificationError as e:
+    except FusionDeskError as e:
         print(f'Invalid webhook signature: {e}')
         return '', 400
 ```

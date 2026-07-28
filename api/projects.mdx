@@ -1,13 +1,13 @@
 ---
-title: "REST API Endpoints for Projects"
+title: "FusionDesk Projects API — Create, Manage & Archive"
 sidebarTitle: "Projects"
-description: "Create and manage FusionDesk projects through the REST API. Set team members, due dates, and project status programmatically."
+description: "Create and manage FusionDesk projects through the REST API. Set team members, due dates, and project status programmatically via HTTPS."
 ---
 
 The Projects API lets you create and manage the high-level containers that group related work in FusionDesk. Use it to automate project provisioning during onboarding flows, synchronize project status with external project-management tools, or build reporting pipelines that track progress across your entire portfolio.
 
 <Note>
-  All requests must include the `Authorization: Bearer <api_key>` header. Requests without a valid API key return `401 Unauthorized`.
+  All requests must include the `Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx` header. Requests without a valid API key return `401 Unauthorized`.
 </Note>
 
 ---
@@ -28,13 +28,15 @@ Retrieve a paginated list of all projects in your workspace. Use the `status` fi
   Number of projects per page. Maximum value is `100`.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/projects?status=active&page=1&limit=25" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": [
     {
@@ -55,6 +57,8 @@ curl -X GET "https://api.fusiondesk.in/v1/projects?status=active&page=1&limit=25
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="array">
   Array of project objects matching the applied filters.
@@ -97,9 +101,11 @@ Create a new project in your workspace. Only a `name` is required; you can add m
   Array of user IDs to add as project members on creation (e.g., `["usr_04ABCDEF1234", "usr_07GHIJKL5678"]`).
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X POST "https://api.fusiondesk.in/v1/projects" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Customer Portal Redesign",
@@ -109,7 +115,7 @@ curl -X POST "https://api.fusiondesk.in/v1/projects" \
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "prj_08STUVWXYZ34ABCDEF678901",
@@ -123,6 +129,8 @@ curl -X POST "https://api.fusiondesk.in/v1/projects" \
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   The newly created project object. Newly created projects always have a `status` of `active` and a `task_count` of `0`.
@@ -142,13 +150,15 @@ Fetch the full details of a single project by its unique ID.
   The unique project ID (e.g., `prj_03LMNOPQRST56UVWXYZ12345`).
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "prj_03LMNOPQRST56UVWXYZ12345",
@@ -162,6 +172,8 @@ curl -X GET "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345"
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   Full project object for the requested ID. Returns `404 Not Found` if the project does not exist or belongs to a different workspace.
@@ -197,9 +209,11 @@ Update one or more fields on an existing project. Only the fields you include in
   Full replacement list of member user IDs. This overwrites the existing members list.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X PUT "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "due_date": "2025-10-15",
@@ -208,7 +222,7 @@ curl -X PUT "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345"
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "prj_03LMNOPQRST56UVWXYZ12345",
@@ -222,6 +236,8 @@ curl -X PUT "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345"
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   The full, updated project object reflecting all applied changes.
@@ -239,7 +255,7 @@ Permanently delete a project and all of its associated tasks. This action is irr
 
 ```bash
 curl -X DELETE "https://api.fusiondesk.in/v1/projects/prj_03LMNOPQRST56UVWXYZ12345" \
-  -H "Authorization: Bearer <api_key>"
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx"
 ```
 
 A successful deletion returns `204 No Content` with an empty response body.

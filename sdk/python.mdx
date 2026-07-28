@@ -1,7 +1,7 @@
 ---
-title: "FusionDesk Python SDK Reference and Examples"
+title: "FusionDesk Python SDK — Tickets, Projects, and Async"
 sidebarTitle: "Python SDK"
-description: "Use the FusionDesk Python SDK to build integrations for ticket creation, project management, and reporting with async support and type hints."
+description: "Use the FusionDesk Python SDK to manage tickets and projects with sync and async clients, full type hints, and built-in retry logic."
 ---
 
 The FusionDesk Python SDK is a Pythonic wrapper around the FusionDesk REST API that supports both synchronous and asynchronous usage. It ships with full type hints compatible with `mypy` and `pyright`, dataclass-based response models, and built-in retry logic. The SDK requires Python 3.8 or higher and has no mandatory dependencies beyond `httpx`.
@@ -32,6 +32,7 @@ client = FusionDeskClient(
 ### List tickets
 
 ```python
+import os
 from fusiondesk import FusionDeskClient
 from fusiondesk.models import Ticket
 
@@ -52,6 +53,7 @@ print('Next cursor:', page.meta.next_cursor)
 ### Create a ticket
 
 ```python
+import os
 from fusiondesk import FusionDeskClient
 from fusiondesk.models import Priority
 from fusiondesk.exceptions import FusionDeskError
@@ -188,7 +190,7 @@ async for ticket in client.tickets.iterate(status='open'):
 
 ## Error Handling
 
-All SDK methods raise `FusionDeskError` on non-2xx responses. The exception exposes `status_code`, `message`, and an optional `errors` list for validation failures.
+All SDK methods raise `FusionDeskError` on non-2xx responses. The exception exposes `status_code`, `message`, and an optional `errors` list for validation failures. The `NotFoundError` and `ValidationError` subclasses let you handle the most common cases precisely.
 
 ```python
 from fusiondesk import FusionDeskClient

@@ -1,13 +1,13 @@
 ---
-title: "REST API Endpoints for Tickets"
+title: "FusionDesk Tickets API — Create, Update & Delete"
 sidebarTitle: "Tickets"
-description: "Create, retrieve, update, and delete support tickets using the FusionDesk REST API. Manage status, priority, assignees, and SLA fields programmatically."
+description: "Create, retrieve, update, and delete support tickets with the FusionDesk REST API. Manage status, priority, assignees, and SLA fields programmatically."
 ---
 
 The Tickets API gives you full programmatic control over every support ticket in your FusionDesk workspace. Use it to automate triage workflows, sync ticket state with external systems, bulk-import historical cases, or build custom dashboards — all over standard HTTPS with JSON bodies.
 
 <Note>
-  All requests must include the `Authorization: Bearer <api_key>` header. Requests without a valid API key return `401 Unauthorized`.
+  All requests must include the `Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx` header. Requests without a valid API key return `401 Unauthorized`.
 </Note>
 
 ---
@@ -36,13 +36,15 @@ Retrieve a paginated list of tickets across your workspace. Apply query paramete
   Number of tickets per page. Maximum value is `100`.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/tickets?status=open&priority=high&page=1&limit=25" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": [
     {
@@ -64,6 +66,8 @@ curl -X GET "https://api.fusiondesk.in/v1/tickets?status=open&priority=high&page
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="array">
   Array of ticket objects matching the applied filters.
@@ -111,9 +115,11 @@ Create a new support ticket in your workspace. You must supply a `subject` and `
   Array of tag strings to attach to the ticket (e.g., `["billing", "urgent-customer"]`).
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X POST "https://api.fusiondesk.in/v1/tickets" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "subject": "Payment gateway timeout on checkout",
@@ -124,7 +130,7 @@ curl -X POST "https://api.fusiondesk.in/v1/tickets" \
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "tkt_02JK9NYLRQ4S8WXZUCN7DETG",
@@ -139,6 +145,8 @@ curl -X POST "https://api.fusiondesk.in/v1/tickets" \
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   The newly created ticket object. See the field definitions under [GET /tickets](#get-tickets) for details.
@@ -158,13 +166,15 @@ Fetch the full details of a single ticket by its unique ID.
   The unique ticket ID (e.g., `tkt_01HZ8MXKPQ3R7VWYTBN6CDSF`).
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/tickets/tkt_01HZ8MXKPQ3R7VWYTBN6CDSF" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "tkt_01HZ8MXKPQ3R7VWYTBN6CDSF",
@@ -179,6 +189,8 @@ curl -X GET "https://api.fusiondesk.in/v1/tickets/tkt_01HZ8MXKPQ3R7VWYTBN6CDSF" 
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   Full ticket object for the requested ID. Returns `404 Not Found` if the ticket does not exist or belongs to a different workspace.
@@ -218,9 +230,11 @@ Update one or more fields on an existing ticket. Only the fields you include in 
   Full replacement list of tags. This overwrites the existing tag array.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X PUT "https://api.fusiondesk.in/v1/tickets/tkt_01HZ8MXKPQ3R7VWYTBN6CDSF" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "status": "resolved",
@@ -229,7 +243,7 @@ curl -X PUT "https://api.fusiondesk.in/v1/tickets/tkt_01HZ8MXKPQ3R7VWYTBN6CDSF" 
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "tkt_01HZ8MXKPQ3R7VWYTBN6CDSF",
@@ -244,6 +258,8 @@ curl -X PUT "https://api.fusiondesk.in/v1/tickets/tkt_01HZ8MXKPQ3R7VWYTBN6CDSF" 
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   The full, updated ticket object reflecting all applied changes.
@@ -261,7 +277,7 @@ Permanently delete a ticket and all associated data. This action is irreversible
 
 ```bash
 curl -X DELETE "https://api.fusiondesk.in/v1/tickets/tkt_01HZ8MXKPQ3R7VWYTBN6CDSF" \
-  -H "Authorization: Bearer <api_key>"
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx"
 ```
 
 A successful deletion returns `204 No Content` with an empty response body.

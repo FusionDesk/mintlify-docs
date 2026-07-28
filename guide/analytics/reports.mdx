@@ -1,5 +1,5 @@
 ---
-title: "Generate and Export Reports from FusionDesk"
+title: "Generate, Schedule, and Export Reports in FusionDesk"
 sidebarTitle: "Reports"
 description: "Run built-in and custom reports in FusionDesk to measure ticket resolution times, team productivity, SLA compliance, and customer satisfaction scores."
 ---
@@ -82,6 +82,20 @@ You can download the results of any report run in two formats:
     To export as PDF, click **Export** → **Download PDF** after the report has loaded.
   </Tab>
 </Tabs>
+
+## Accessing Reports via API
+
+If you want to pull report data programmatically — for example, to embed metrics in a custom dashboard or feed them into a business-intelligence tool — FusionDesk exposes a Reports REST API. All endpoints are read-only and accept ISO 8601 date ranges to scope the data returned.
+
+| Endpoint | Description |
+|---|---|
+| `GET /reports/tickets` | Time-series summary of ticket volume broken down by status (open, resolved, closed). Supports `group_by=day\|week\|month`. |
+| `GET /reports/sla` | SLA compliance rates for first response and resolution targets, filterable by priority and group. |
+| `GET /reports/agents` | Per-agent metrics including tickets handled, average response time, average resolution time, and CSAT score. |
+
+All requests require an `Authorization: Bearer <api_key>` header. Report data refreshes every five minutes.
+
+For full parameter references, request and response schemas, and code examples, see the [Reports API reference](/api/reports).
 
 <Note>
   FusionDesk retains ticket and event data for **24 months** on Standard plans and **60 months** on Enterprise plans. Reports that include a date range extending beyond your plan's retention window will return partial results, with a banner indicating the earliest available data date. Contact your account manager to discuss extended data retention options.

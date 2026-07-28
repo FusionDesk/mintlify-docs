@@ -1,5 +1,5 @@
 ---
-title: "Create and Submit Support Tickets in FusionDesk"
+title: "How to Create and Submit Tickets in FusionDesk"
 sidebarTitle: "Create Tickets"
 description: "Learn how to create support tickets in FusionDesk from the dashboard, via email, or through the REST API with required fields and priority settings."
 ---
@@ -43,7 +43,7 @@ The table below describes every field available when creating or editing a ticke
 |---|---|---|---|
 | **Subject** | String | ✅ Yes | A short, descriptive title for the issue. Appears in all list views and notifications. |
 | **Description** | Rich text | ✅ Yes | Full details of the issue. Supports markdown, inline images, and file attachments. |
-| **Priority** | Enum | ✅ Yes | Severity level: `urgent`, `high`, `medium`, or `low`. Drives SLA policy assignment. |
+| **Priority** | Enum | No | Severity level: `urgent`, `high`, `medium`, or `low`. Drives SLA policy assignment. |
 | **Assignee** | User / Team | No | The agent or team responsible for resolving the ticket. Can be set automatically by routing rules. |
 | **Tags** | Array of strings | No | Free-form labels used for filtering, reporting, and automation triggers (e.g., `auth`, `billing`). |
 | **Attachments** | File(s) | No | Supporting files such as logs, screenshots, or exports. Max 25 MB per file. |
@@ -51,7 +51,7 @@ The table below describes every field available when creating or editing a ticke
 
 ## Creating Tickets via API
 
-If you need to create tickets programmatically — for example, from a monitoring alert, a customer-facing web form, or a CI/CD pipeline — use the FusionDesk REST API. All API requests require a Bearer token in the `Authorization` header.
+If you need to create tickets programmatically — for example, from a monitoring alert or a customer-facing web form — use the FusionDesk REST API. All API requests require a Bearer token in the `Authorization` header.
 
 <CodeGroup>
 ```bash cURL
@@ -133,8 +133,8 @@ Use the returned `id` to reference the ticket in subsequent API calls — for ex
   Full description of the issue. Plain text or markdown is accepted.
 </ParamField>
 
-<ParamField body="priority" type="string" required>
-  Severity level. Accepted values: `urgent`, `high`, `medium`, `low`.
+<ParamField body="priority" type="string">
+  Severity level. Accepted values: `urgent`, `high`, `medium`, `low`. Defaults to `medium` if omitted.
 </ParamField>
 
 <ParamField body="assignee_id" type="string">
@@ -147,4 +147,4 @@ Use the returned `id` to reference the ticket in subsequent API calls — for ex
 
 ## Bulk Ticket Import
 
-If you are migrating from another help desk platform or need to create many tickets at once, FusionDesk supports bulk import via a CSV upload or a batch API endpoint (`POST /v1/tickets/bulk`). The CSV import wizard is available under **Settings → Data Import → Tickets** and walks you through field mapping, duplicate detection, and a dry-run preview before committing the import. For large-scale programmatic ingestion, contact your FusionDesk account manager to discuss rate limit increases for your workspace.
+If you are migrating from another help desk platform or need to create many tickets at once, FusionDesk supports bulk import via a CSV upload. The CSV import wizard is available under **Settings → Data Import → Tickets** and walks you through field mapping, duplicate detection, and a dry-run preview before committing the import. For large-scale programmatic ingestion, contact your FusionDesk account manager to discuss rate limit increases for your workspace.

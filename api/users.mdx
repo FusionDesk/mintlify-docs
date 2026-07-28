@@ -1,13 +1,13 @@
 ---
-title: "REST API Endpoints for Users"
+title: "FusionDesk Users API — List, Retrieve & Update Users"
 sidebarTitle: "Users"
-description: "List, retrieve, and manage FusionDesk users via the REST API. Look up agents by ID, filter by role, and update user profile details."
+description: "List, retrieve, and update FusionDesk users via the REST API. Look up agents by ID, filter by role, and update user profile details programmatically."
 ---
 
 The Users API gives you read and write access to the agents and members in your FusionDesk workspace. Use it to build agent-selection interfaces, synchronize user profiles with your identity provider, audit role assignments, or enrich ticket and task objects with full user details when assembling custom reports.
 
 <Note>
-  All requests must include the `Authorization: Bearer <api_key>` header. Only workspace admins can update user profiles via the API. Agent and viewer tokens can read user data but will receive `403 Forbidden` on `PUT` requests.
+  All requests must include the `Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx` header. Only workspace admins can update user profiles via the API. Agent and viewer tokens can read user data but will receive `403 Forbidden` on `PUT` requests.
 </Note>
 
 ---
@@ -28,13 +28,15 @@ Retrieve a paginated list of all users in your workspace. Filter by role to segm
   Number of users per page. Maximum value is `100`.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/users?role=agent&page=1&limit=25" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": [
     {
@@ -63,6 +65,8 @@ curl -X GET "https://api.fusiondesk.in/v1/users?role=agent&page=1&limit=25" \
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="array">
   Array of user objects matching the applied role filter.
@@ -96,13 +100,15 @@ Fetch the full profile of a single user by their unique ID.
   The unique user ID (e.g., `usr_04ABCDEF1234`).
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X GET "https://api.fusiondesk.in/v1/users/usr_04ABCDEF1234" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json"
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "usr_04ABCDEF1234",
@@ -115,6 +121,8 @@ curl -X GET "https://api.fusiondesk.in/v1/users/usr_04ABCDEF1234" \
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   Full user profile object for the requested ID. Returns `404 Not Found` if the user does not exist or belongs to a different workspace.
@@ -146,9 +154,11 @@ Update the profile details of an existing user. Only the fields you include in t
   Updated workspace role. Accepted values: `admin`, `agent`, `viewer`. You cannot demote the last remaining admin in a workspace.
 </ParamField>
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl -X PUT "https://api.fusiondesk.in/v1/users/usr_04ABCDEF1234" \
-  -H "Authorization: Bearer <api_key>" \
+  -H "Authorization: Bearer fd_live_xxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Priya Sharma-Kapoor",
@@ -156,7 +166,7 @@ curl -X PUT "https://api.fusiondesk.in/v1/users/usr_04ABCDEF1234" \
   }'
 ```
 
-```json
+```json Response
 {
   "data": {
     "id": "usr_04ABCDEF1234",
@@ -169,6 +179,8 @@ curl -X PUT "https://api.fusiondesk.in/v1/users/usr_04ABCDEF1234" \
   }
 }
 ```
+
+</CodeGroup>
 
 <ResponseField name="data" type="object">
   The full, updated user profile object reflecting all applied changes.
