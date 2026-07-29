@@ -1,226 +1,132 @@
 ---
 title: "FusionDesk JavaScript and TypeScript SDK Reference"
 sidebarTitle: "JavaScript SDK"
-description: "Manage tickets and projects with the FusionDesk JavaScript SDK — fully typed, Node.js 18+, with pagination and built-in error handling."
+description: "Integrate ticketing, Knowledge Base retrieval, and real-time live chat into your JavaScript and TypeScript projects."
 ---
 
-The FusionDesk JavaScript SDK is a fully typed Node.js library that wraps the FusionDesk REST API. It ships with first-class TypeScript support — every request parameter and response object has an explicit type definition — so your editor provides autocompletion and catches type mismatches at compile time. The SDK targets Node.js 18 and above and works in any server-side JavaScript runtime that supports the Fetch API.
+The `fusiondesk-sdk` package is a fully typed TypeScript/JavaScript client library for integrating with FusionDesk's REST API and real-time WebSocket chat service.
+
+---
 
 ## Installation
 
+Install the package via npm:
+
 ```bash
-npm install @fusiondesk/sdk
+npm install fusiondesk-sdk
 ```
+
+---
 
 ## Initialization
 
-Import `FusionDeskClient` and construct a single instance with your API key. Reuse this instance across your entire application to benefit from connection pooling and shared retry state.
+Unlike standard class-based clients, the FusionDesk SDK utilizes a global configuration state initialized once at the start of your application lifecycle.
 
 ```typescript
-import { FusionDeskClient } from '@fusiondesk/sdk';
+import { initializeSdk } from 'fusiondesk-sdk';
 
-const client = new FusionDeskClient({
-  apiKey: process.env.FUSIONDESK_API_KEY,
-  // Optional: override retry behaviour
-  maxRetries: 3,
-  timeout: 30_000, // ms
+initializeSdk('org.pk.0123456789abcdef0123456789abcdef', {
+  baseUrl: 'https://api.fusiondesk.dev',
+  debounceTimeout: 300,
+  cacheArticles: true,
+  searchCacheEnabled: true,
+  searchCacheCapacity: 50
 });
 ```
 
-## Core Types
+---
 
-The following interfaces describe the primary objects you will work with throughout the SDK.
+## Ticketing API Reference
 
+### List Tickets
 ```typescript
-interface Ticket {
-  id: string;
-  subject: string;
-  description: string;
-  status: 'open' | 'in_progress' | 'pending' | 'resolved' | 'closed';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  assignee_id: string | null;
-  project_id: string | null;
-  tags: string[];
-  created_at: string; // ISO 8601
-  updated_at: string; // ISO 8601
-}
+import { getTickets } from 'fusiondesk-sdk';
 
-interface Project {
-  id: string;
-  name: string;
-  description: string;
-  status: 'active' | 'on_hold' | 'completed' | 'archived';
-  owner_id: string;
-  created_at: string;
-  updated_at: string;
-}
-
-interface ListOptions {
-  limit?: number;       // max 100, default 20
-  cursor?: string;      // pagination cursor from previous response
-  status?: Ticket['status'];
-  priority?: Ticket['priority'];
-  assignee_id?: string;
-  project_id?: string;
-}
-```
-
-## Tickets
-
-### List tickets
-
-Retrieve a paginated list of tickets. Pass a `ListOptions` object to filter results.
-
-```typescript
-const page = await client.tickets.list({
-  status: 'open',
-  priority: 'high',
-  limit: 50,
-});
-
-console.log(`Fetched ${page.data.length} tickets`);
-console.log('Next cursor:', page.meta.next_cursor);
-
-page.data.forEach((ticket: Ticket) => {
-  console.log(`[${ticket.priority.toUpperCase()}] ${ticket.subject}`);
+const page = await getTickets(null, 50); // getTickets(parentId, limit)
+console.log('Tickets count:', page.count());
+page.items().forEach(ticket => {
+  console.log(`[${ticket.status}] ${ticket.subject}`);
 });
 ```
 
-### Create a ticket
-
+### Submit a New Ticket
 ```typescript
-const ticket = await client.tickets.create({
-  subject: 'Login page returning 500 error',
-  description: 'Users are unable to log in. The server returns HTTP 500.',
-  priority: 'urgent',
-  tags: ['auth', 'production'],
-  assignee_id: 'usr_01hx9k2m3n4p',
+import { submitTicket } from 'fusiondesk-sdk';
+
+const ticket = await submitTicket({
+  subject: 'SSO Login Failure',
+  message: 'SSO returns 500 when logging in from Chrome.'
 });
-
-console.log('Created ticket:', ticket.id);
-// → Created ticket: tkt_01hx9k2m3n4p
+console.log('Ticket submitted:', ticket.id);
 ```
 
-### Get a ticket
-
+### Post a Reply or Update
 ```typescript
-const ticket = await client.tickets.get('tkt_01hx9k2m3n4p');
+import { postUpdate } from 'fusiondesk-sdk';
 
-console.log(`${ticket.subject} — ${ticket.status}`);
-```
-
-### Update a ticket
-
-```typescript
-const updated = await client.tickets.update('tkt_01hx9k2m3n4p', {
-  status: 'in_progress',
-  assignee_id: 'usr_02hy0l3n5q6r',
-  priority: 'high',
-});
-
-console.log('Updated at:', updated.updated_at);
-```
-
-### Delete a ticket
-
-```typescript
-await client.tickets.delete('tkt_01hx9k2m3n4p');
-console.log('Ticket deleted');
-```
-
-## Projects
-
-### List projects
-
-```typescript
-const page = await client.projects.list({ limit: 20 });
-
-page.data.forEach((project: Project) => {
-  console.log(`${project.name} (${project.status})`);
-});
-```
-
-### Create a project
-
-```typescript
-const project = await client.projects.create({
-  name: 'Platform Reliability Q3',
-  description: 'Track all reliability and on-call tickets for Q3.',
-  owner_id: 'usr_01hx9k2m3n4p',
-});
-
-console.log('Project ID:', project.id);
-```
-
-### Get a project
-
-```typescript
-const project = await client.projects.get('prj_01hx9k2m3n4p');
-console.log(project.name, '—', project.status);
-```
-
-### Update a project
-
-```typescript
-const updated = await client.projects.update('prj_01hx9k2m3n4p', {
-  status: 'on_hold',
-  description: 'Paused for Q3 planning review.',
-});
-
-console.log('Project updated at:', updated.updated_at);
-```
-
-### Delete a project
-
-```typescript
-await client.projects.delete('prj_01hx9k2m3n4p');
-console.log('Project deleted');
-```
-
-## Pagination
-
-Every list method returns a page object with a `meta.next_cursor` property. The SDK also exposes an async iterator that fetches subsequent pages automatically, so you can iterate over every item without manually tracking cursors.
-
-```typescript
-// Iterate over every open ticket across all pages
-for await (const ticket of client.tickets.iterate({ status: 'open' })) {
-  console.log(ticket.id, ticket.subject);
-}
-```
-
-<Tip>
-  Use `iterate()` when you need to process a full result set in bulk — for example, exporting tickets to a data warehouse or building a report. For UI-driven paginated lists, use `list()` directly and pass `cursor` from `meta.next_cursor` with each request.
-</Tip>
-
-## Error Handling
-
-All SDK methods throw a `FusionDeskError` when the API returns a non-2xx response. Catch this error to inspect the HTTP status code and structured error message.
-
-```typescript
-import { FusionDeskClient, FusionDeskError } from '@fusiondesk/sdk';
-
-const client = new FusionDeskClient({
-  apiKey: process.env.FUSIONDESK_API_KEY,
-});
-
-try {
-  const ticket = await client.tickets.get('tkt_does_not_exist');
-} catch (err) {
-  if (err instanceof FusionDeskError) {
-    console.error(`API error ${err.statusCode}: ${err.message}`);
-    // e.g. "API error 404: Ticket not found"
-
-    if (err.statusCode === 404) {
-      // Handle missing resource
-    }
-
-    if (err.statusCode === 422) {
-      // Inspect validation errors
-      console.error('Validation errors:', err.errors);
-    }
-  } else {
-    // Re-throw unexpected errors (network failure, etc.)
-    throw err;
+const update = await postUpdate('tkt_12345', {
+  message: 'We are investigating the logs now.',
+  sender: {
+    uid: 'agent_99',
+    name: 'Alex Rivera',
+    type: 'agent'
   }
-}
+});
+```
+
+---
+
+## Customer Directory Reference
+
+### Create Customer
+```typescript
+import { createCustomer } from 'fusiondesk-sdk';
+
+const customer = await createCustomer({
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john.doe@example.com',
+  phone: '+15555555555'
+});
+```
+
+---
+
+## Knowledge Base Reference
+
+### Search Articles
+```typescript
+import { searchArticles } from 'fusiondesk-sdk';
+
+const results = await searchArticles('password reset', 10);
+results.items().forEach(article => {
+  console.log(article.name, article.content);
+});
+```
+
+---
+
+## Live Chat WebSocket Client
+
+Establish real-time interactive chat sessions using WebSockets.
+
+```typescript
+import { startChat, sendMessage, endChat } from 'fusiondesk-sdk';
+
+// 1. Establish connection and listen for incoming messages
+const session = startChat(
+  { uid: 'visitor_123', name: 'John Doe', type: 'customer' }, // Sender details
+  { url: 'https://chat.fusiondesk.dev', resumeSession: true }, // Chat options
+  (message) => {
+    console.log(`Received message: ${message.message} from ${message.sender.name}`);
+  }
+);
+
+session.onConnect(() => console.log('Connected to support chat!'));
+
+// 2. Send messages
+sendMessage('Hello, is anyone online?');
+
+// 3. Close the chat session
+endChat();
 ```
