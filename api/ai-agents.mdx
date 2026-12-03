@@ -1,0 +1,14 @@
+---
+title: "AI Agents API"
+description: "Manage multiple AI Support Agents and organization limits."
+---
+
+## Endpoints
+
+| Method | Path | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET` | `/v1/ai-agents` | API Key | 120/min | List AI agents, current org limit, and paid status. |
+| `POST` | `/v1/ai-agents` | API Key | 20/min | Create an AI agent (paid plans only; default limit `20`). |
+| `PUT` | `/v1/ai-agents/:id` | API Key | 120/min | Update an AI agent's settings. |
+| `DELETE` | `/v1/ai-agents/:id` | API Key | 120/min | Delete an AI agent. |
+| `PUT` | `/v1/ai-agents/limit/:organizationId` | `fusiondesk-admin` | 120/min | Override `maxAiAgents` for an organization (`null` resets to `20`). |

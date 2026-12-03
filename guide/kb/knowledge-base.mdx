@@ -1,0 +1,18 @@
+---
+title: "Knowledge Base"
+description: "Organize help articles, upload media, and draft content with AI."
+---
+
+The **Knowledge Base** view (`/knowledge-base`) lets your team author and organize self-service documentation.
+
+## Folders & Articles
+
+- Group articles into nested folders (`parentId`).
+- Edit content using the built-in **Markdown Editor** (`MarkdownEditor.vue`) with live preview, code blocks, tables, and image upload/cropping.
+
+## AI Article Generation
+
+Click the **Generate with AI** button inside the Markdown editor to draft an article from a topic prompt:
+
+- Powered by **Gemini 4 Hydrogen** via `POST /v1/ai/articles/generate`.
+- Enforces server-side rate limits (`10` requests/min) and monthly organization AI quotas.

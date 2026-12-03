@@ -26,50 +26,69 @@
             ]
           },
           {
-            "group": "Ticketing",
+            "group": "Workspace",
             "pages": [
-              "guide/tickets/create-tickets",
-              "guide/tickets/manage-tickets",
-              "guide/tickets/sla-policies"
+              "guide/workspace/dashboard",
+              "guide/workspace/global-search",
+              "guide/workspace/notifications"
             ]
           },
           {
-            "group": "Projects & Tasks",
+            "group": "Mailboxes & Ticketing",
             "pages": [
-              "guide/projects/overview",
-              "guide/projects/tasks",
-              "guide/projects/priorities"
+              "guide/tickets/inboxes",
+              "guide/tickets/submit-ticket",
+              "guide/tickets/sla-policies",
+              "guide/tickets/canned-replies"
             ]
           },
           {
-            "group": "Collaboration",
+            "group": "Live Chat",
             "pages": [
-              "guide/collaboration/workspace",
-              "guide/collaboration/notifications"
+              "guide/chat/live-chat-inbox"
             ]
           },
           {
-            "group": "Analytics & Reports",
+            "group": "Customers & Knowledge Base",
             "pages": [
-              "guide/analytics/dashboards",
+              "guide/customers/directory-and-profiles",
+              "guide/kb/knowledge-base"
+            ]
+          },
+          {
+            "group": "Automation & AI",
+            "pages": [
+              "guide/automation/ai-agents",
+              "guide/automation/bot-designer",
+              "guide/automation/ticket-rules"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "pages": [
               "guide/analytics/reports"
             ]
           },
           {
-            "group": "Administration",
+            "group": "Customer Portal",
             "pages": [
-              "guide/admin/account-setup",
-              "guide/admin/team-management",
-              "guide/admin/customization",
-              "guide/admin/security",
-              "guide/admin/ai-agent",
+              "guide/portal/customer-portal"
+            ]
+          },
+          {
+            "group": "Account & Administration",
+            "pages": [
+              "guide/admin/account-and-mfa",
+              "guide/admin/organization-and-team",
+              "guide/admin/settings-and-email",
+              "guide/admin/api-keys",
               "guide/admin/billing-and-plans"
             ]
           }
         ]
       },
       {
-        "tab": "REST API",
+        "tab": "API & WebSockets",
         "groups": [
           {
             "group": "Overview",
@@ -80,11 +99,21 @@
             ]
           },
           {
-            "group": "Endpoints",
+            "group": "REST Endpoints",
             "pages": [
               "api/tickets",
               "api/customers",
-              "api/articles"
+              "api/articles",
+              "api/conversations",
+              "api/ai-agents",
+              "api/ai-generation"
+            ]
+          },
+          {
+            "group": "Real-Time & AI Protocols",
+            "pages": [
+              "api/chat-websocket",
+              "api/mcp"
             ]
           }
         ]
@@ -93,22 +122,33 @@
         "tab": "SDK",
         "groups": [
           {
-            "group": "Overview",
+            "group": "Getting Started",
             "pages": [
               "sdk/overview",
               "sdk/authentication"
             ]
           },
           {
-            "group": "Client Libraries",
+            "group": "Modules",
             "pages": [
-              "sdk/javascript"
+              "sdk/customers",
+              "sdk/tickets",
+              "sdk/knowledge-base",
+              "sdk/live-chat"
             ]
-          },
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "groups": [
           {
-            "group": "Example Apps",
+            "group": "Sample Applications",
             "pages": [
-              "sdk/example-apps"
+              "examples/overview",
+              "examples/vue",
+              "examples/react",
+              "examples/svelte"
             ]
           }
         ]
@@ -118,13 +158,13 @@
   "navbar": {
     "primary": {
       "type": "button",
-      "label": "Get Started",
-      "href": "https://fusiondesk.in/contact-us.html"
+      "label": "Open App",
+      "href": "https://app.fusiondesk.dev"
     }
   },
   "footer": {
     "socials": {
-      "website": "https://fusiondesk.in"
+      "website": "https://fusiondesk.dev"
     }
   }
 }

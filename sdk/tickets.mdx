@@ -1,0 +1,35 @@
+---
+title: "Tickets Module"
+description: "Submit, search, list, update, and reply to tickets with fusiondesk-sdk."
+---
+
+```ts
+import {
+  getTickets,
+  getTicket,
+  searchTickets,
+  submitTicket,
+  updateTicket,
+  postUpdate,
+  deleteTicket,
+} from "fusiondesk-sdk";
+
+const ticket = await submitTicket({
+  subject: "Billing question",
+  message: "How do I update my card?",
+  sender: {
+    type: "visitor",
+    name: "Ada Lovelace",
+    email: "ada@example.com",
+  },
+});
+
+await postUpdate(ticket.id, {
+  message: "Following up with my invoice number.",
+  sender: { type: "visitor", name: "Ada Lovelace" },
+});
+
+const results = await searchTickets({ q: "billing", limit: 10 });
+const fetched = await getTicket(ticket.id);
+await updateTicket(ticket.id, { status: "closed" });
+```

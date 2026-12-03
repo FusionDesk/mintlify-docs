@@ -1,0 +1,12 @@
+---
+title: "API Keys"
+description: "Create, scope, and rotate organization and user API keys."
+---
+
+Open **Settings > API Keys** (`/settings/api-keys`) to manage API credentials.
+
+## Key Types
+
+- **`user` keys**: Full API access scoped to the user's organization. Keep secret on servers.
+- **`customer.sk` keys**: Customer-scoped keys generated from a customer's profile.
+- **`org.pk` keys**: Public organization keys intended for client-side SDK widgets. Restricted to `POST /v1/tickets`, read-only `GET /v1/articles*`, and Socket.IO chat sessions.

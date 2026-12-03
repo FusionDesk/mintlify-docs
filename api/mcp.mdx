@@ -1,0 +1,22 @@
+---
+title: "MCP Server"
+description: "Connect AI assistants to FusionDesk using the Model Context Protocol."
+---
+
+The API exposes an authenticated Model Context Protocol (MCP) server over Server-Sent Events (SSE).
+
+## Transport Endpoints
+
+- `GET /v1/mcp` (`10` connections/min, max `100` concurrent sessions): Opens the SSE stream and returns a `sessionId`.
+- `POST /v1/mcp/messages?sessionId=...` (`60` requests/min): Sends JSON-RPC tool/resource/prompt requests for that session (organization-isolated).
+
+## Available Tools
+
+- **Tickets**: `search_tickets`, `get_ticket`, `list_tickets`, `submit_ticket`, `add_ticket_update`, `update_ticket`
+- **Articles**: `search_articles`, `get_article`, `list_articles`
+- **Customers**: `get_customer`, `list_customers`
+
+## Resources & Prompts
+
+- **Resources**: `fusiondesk://tickets`, `fusiondesk://articles`, `fusiondesk://customers`
+- **Prompts**: `submit_support_ticket`

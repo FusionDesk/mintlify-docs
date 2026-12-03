@@ -1,0 +1,19 @@
+---
+title: "Customers Directory & Profiles"
+description: "Search, create, edit, ban, and manage customer records."
+---
+
+## Customers Directory
+
+The **Customers** page (`/customers`) provides instant Algolia search across your organization's `dev_Customers` index by name, email, or company.
+
+## Customer Profile
+
+Click any customer or **Add Customer** (`/customers/new`) to open the profile view (`CustomerDetailsView`):
+
+- **Profile Details**: First name, last name, email, phone, company, title, role, notes, and avatar image.
+- **Customer API Key**: View or regenerate the customer's `customer.sk` API key for authenticated SDK integrations.
+- **Activity History**: View all tickets and live chat conversations associated with the customer.
+- **Moderation**: **Ban** or **Unban** a customer (`isBanned`), or **Delete** the customer record.
+
+All customer mutations go through `/v1/customers` so Firestore and Algolia remain synchronized.

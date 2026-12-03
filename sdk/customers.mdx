@@ -1,0 +1,26 @@
+---
+title: "Customers Module"
+description: "Create, read, update, and delete customers with fusiondesk-sdk."
+---
+
+```ts
+import {
+  getCustomers,
+  getCustomer,
+  createCustomer,
+  updateCustomer,
+  deleteCustomer,
+} from "fusiondesk-sdk";
+
+const list = await getCustomers({ limit: 25 });
+const customer = await getCustomer("customer_id");
+
+const created = await createCustomer({
+  firstName: "Ada",
+  lastName: "Lovelace",
+  email: "ada@example.com",
+});
+
+await updateCustomer(created.id, { company: "Analytical Engines" });
+await deleteCustomer(created.id);
+```

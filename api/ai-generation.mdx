@@ -1,0 +1,14 @@
+---
+title: "AI Generation API"
+description: "Server-side Gemini 4 Hydrogen endpoints for articles, reports, and support replies."
+---
+
+All AI generation endpoints use **Gemini 4 Hydrogen** (`gemini-4-hydrogen`) via Genkit and enforce atomic monthly organization quotas (`25`/month on Free, `5,000`/month on Paid). Public `org.pk` keys are rejected (`403 Forbidden`).
+
+## Endpoints
+
+| Method | Path | Auth | Rate Limit | Body |
+|---|---|---|---|---|
+| `POST` | `/v1/ai/articles/generate` | Bearer / Secret API Key | 10/min | `{ "topic": "..." }` (`3`–`2000` chars) |
+| `POST` | `/v1/ai/reports/generate` | Bearer / Secret API Key | 10/min | `{ "request": "..." }` (`3`–`1000` chars) |
+| `POST` | `/v1/ai/replies/generate` | Bearer / Secret API Key | 15/min | `{ "organizationName": "...", "history": [...] }` |

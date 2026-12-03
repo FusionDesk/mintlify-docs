@@ -1,0 +1,18 @@
+---
+title: "General & Email Settings"
+description: "Configure custom ticket fields, mailboxes, and inbound email forwarding."
+---
+
+## General Settings
+
+Open **Settings > General Settings** (`/settings/general`) to configure:
+
+- **Mailboxes**: Add or edit support mailboxes and email addresses.
+- **Custom Fields**: Define custom ticket fields (text, select, etc.) that appear in `TicketMailbox`.
+
+## Email Settings
+
+Open **Settings > Email Settings** (`/settings/email`) to configure inbound email parsing:
+
+- Enable `parseInboundEmails` and select a `defaultMailboxId`.
+- Forward your support email address to your organization's `tickets.fusiondesk.dev` inbound address. Incoming emails are parsed via `POST /v1/tickets/parse` into tickets with attachments.

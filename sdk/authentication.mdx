@@ -1,38 +1,10 @@
 ---
-title: "Authenticating with the FusionDesk SDK"
-sidebarTitle: "Authentication"
-description: "Initialize the FusionDesk SDK with your API key to authenticate all requests automatically."
+title: "SDK Authentication"
+description: "Choose the right API key type when initializing fusiondesk-sdk."
 ---
 
-Authentication in the FusionDesk SDK is handled once globally at initialization time. You pass your API key to `initializeSdk`, and every subsequent request made by the SDK automatically includes that key in the `X-API-KEY` header.
+`initializeSdk({ apiKey })` accepts any valid FusionDesk API key:
 
----
-
-## Initializing the SDK
-
-Initialize the SDK state at application startup. The example below reads the API key from environment variables.
-
-```typescript JavaScript / TypeScript
-import { initializeSdk } from 'fusiondesk-sdk';
-
-initializeSdk(process.env.FUSIONDESK_API_KEY, {
-  baseUrl: 'https://api.fusiondesk.dev'
-});
-```
-
----
-
-## API Key Format
-
-All FusionDesk API keys follow a specific structured format verified by the SDK's validation engine:
-
-```text
-[type].[classification].[hex-string]
-```
-
-* **Type**: `org` (organization-level key) or `customer` (customer-level key).
-* **Classification**: `pk` (public key) or `sk` (secret key).
-* **Hex String**: A 32-character hexadecimal key.
-
-Example valid public key:
-`org.pk.0123456789abcdef0123456789abcdef`
+- **Browser / Client Widgets (`org.pk`)**: Use your organization public key for submitting tickets, reading/searching knowledge base articles, and starting visitor live chats.
+- **Customer Portal (`customer.sk`)**: Use a customer-scoped key when acting on behalf of an authenticated customer.
+- **Server / Backend (`user`)**: Use a user key only in server-side environments where all customer, ticket, and article operations are permitted.

@@ -1,0 +1,31 @@
+---
+title: "AI Support Agents"
+description: "Configure multiple named AI agents with per-agent settings and round-robin ticket assignment."
+---
+
+<Note>
+  AI Support Agents require a paid plan (such as Pay-As-You-Go). Free-plan organizations see a lock overlay with a link to `/organization/billing`, and Firestore Security Rules enforce this restriction server-side.
+</Note>
+
+Open **Automation > AI Agents** (`/automation/ai-agent`) to manage your organization's AI Support Agents.
+
+## Multiple Named Agents
+
+You can create up to **20** AI agents per paid organization (FusionDesk administrators can override this limit per organization via `maxAiAgents`).
+
+- **Agent Name**: Enter a custom name or select a **Locale** (17 supported locales, including `en-US`, `en-GB`, `es-MX`, `fr-FR`, `de-DE`, `ja-JP`, `ko-KR`, `zh-CN`, `ar-SA`, and more) and click **Generate** to create a locale-appropriate name.
+- **Active / Paused Toggle**: Only **Active** (`enabled: true`) agents participate in ticket assignment.
+
+## Per-Agent Configuration
+
+Each agent has its own independent settings:
+
+- **System Instructions**: Custom rules, boundaries, and product context.
+- **Knowledge Base Context**: Optional category tag filtering (`kbFiltering`, `kbCategories`) for retrieval-augmented generation.
+- **Agent Styling**: `toneOfVoice` (`professional`, `empathetic`, `friendly`, `concise`) and `confidenceThreshold` (`0%`–`100%`).
+- **Cost Controls**: `maxMessagesPerConversation` and `maxMessagesPerMonth`.
+
+## Round-Robin & Sticky Assignment
+
+- **New Tickets**: When a ticket is created via `POST /v1/tickets` or `POST /v1/tickets/parse`, the backend atomically selects the next enabled AI agent in round-robin order and stores `aiAgentId` and `aiAgentName` on the ticket (separate from human `assignedTo`).
+- **Ticket Updates**: Follow-up updates stay sticky to the ticket's assigned agent. If that agent was disabled or deleted, the backend automatically reassigns another enabled agent in round-robin order.

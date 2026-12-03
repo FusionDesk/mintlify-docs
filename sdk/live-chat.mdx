@@ -1,0 +1,23 @@
+---
+title: "Live Chat Module"
+description: "Connect to real-time live chat and bot sessions with fusiondesk-sdk."
+---
+
+The chat module wraps `socket.io-client` and manages visitor session persistence.
+
+```ts
+import { startChat, sendMessage, endChat } from "fusiondesk-sdk";
+
+const session = await startChat({
+  sender: { name: "Ada Lovelace" },
+  useBot: "optional_bot_id",
+  onMessage: (message) => {
+    console.log("New message:", message);
+  },
+});
+
+await sendMessage("Hello, I need help with my account.");
+
+// Later, when the user closes the chat:
+endChat();
+```

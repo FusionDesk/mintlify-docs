@@ -1,0 +1,56 @@
+---
+title: "Chat WebSocket Reference"
+description: "Real-time Socket.IO protocol for FusionDesk Live Chat."
+---
+
+The FusionDesk Chat service (`chat/`) runs Fastify + Socket.IO (`maxHttpBufferSize: 64 KB`).
+
+## Connection & Authentication
+
+Connect using `socket.io-client` and pass credentials in `handshake.auth`:
+
+### 1. Widget / Customer / API Key Auth
+
+```js
+import { io } from "socket.io-client";
+
+const socket = io("https://chat.fusiondesk.dev", {
+  auth: {
+    apiKey: "org.pk.your_public_key",
+    visitorId: "optional-existing-visitor-uuid",
+    conversationId: "optional-existing-conversation-id",
+    useBot: "optional-bot-id",
+    sender: {
+      name: "Alex Rivera",
+    },
+  },
+});
+```
+
+### 2. Agent Firebase Auth
+
+Logged-in FusionDesk agents authenticate with a verified Firebase ID token:
+
+```js
+const socket = io("https://chat.fusiondesk.dev", {
+  auth: {
+    firebaseToken: "<firebase_id_token>",
+    conversationId: "<conversation_id>",
+  },
+});
+```
+
+## Events
+
+- **Server → Client `session`**: Emitted on connect with `{ sender, visitorId, conversationId }`.
+- **Client → Server `chat message`**: `(msg, clientOffset, callback)`
+  - `msg` must be a non-empty string up to `4,000` characters.
+  - `callback()` is invoked on success or `callback({ error })` on validation/rate-limit failure.
+- **Server → Client `chat message`**: `(content, messageId, timestampMs, sender)` — scoped strictly to the `conversationId` room.
+
+## Safeguards & Limits
+
+- **Connection Rate Limit**: `20` connections/min per IP.
+- **Message Rate Limit**: `15` messages per `30` seconds per socket.
+- **Bot AI Rate Limit**: `10` AI Action generations/min per conversation, subject to the organization's monthly AI quota.
+- **Auto-Disconnect**: When a conversation's `status` becomes `closed`, the server disconnects the socket.

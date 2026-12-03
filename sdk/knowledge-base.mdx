@@ -1,0 +1,17 @@
+---
+title: "Knowledge Base Module"
+description: "List, read, and search help articles with fusiondesk-sdk."
+---
+
+```ts
+import { getArticles, getArticle, searchArticles } from "fusiondesk-sdk";
+
+// List root folders and articles
+const rootItems = await getArticles({ limit: 50 });
+
+// Search articles
+const hits = await searchArticles({ q: "password reset", limit: 10 });
+
+// Fetch a single article
+const article = await getArticle("article_id");
+```

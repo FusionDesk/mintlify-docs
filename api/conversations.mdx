@@ -1,0 +1,11 @@
+---
+title: "Conversations API"
+description: "Update and delete live chat conversations with Algolia sync."
+---
+
+## Endpoints
+
+| Method | Path | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `PUT` | `/v1/conversations/:id` | API Key / Bearer | 30/min | Update `status` (`open`, `closed`), `archived`, `spam`, `lastMessage`, `lastMessageDate`, or `unreadCount` and sync to `dev_Conversations`. |
+| `DELETE` | `/v1/conversations/:id` | API Key / Bearer | 120/min | Delete a conversation and remove it from `dev_Conversations`. |

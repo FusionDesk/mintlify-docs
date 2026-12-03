@@ -1,0 +1,20 @@
+---
+title: "Live Chat Inbox"
+description: "Respond to real-time customer conversations and manage chat state."
+---
+
+The **Live Chat** view (`/chat`) connects agents to active customer and visitor conversations in real time over Socket.IO.
+
+## Filtering Conversations
+
+- Filter by **Open** or **Closed** status.
+- Toggle **Archived** or **Spam** views, or filter by `customerId` via query parameters.
+
+## Chat Actions
+
+Inside an active conversation (`ChatClient`):
+
+- **Send Messages**: Messages are delivered in real time to the customer's room (`conversationId`) and synced to Firestore and Algolia.
+- **AI Draft Reply**: Generate a suggested reply from the conversation history using Gemini 4 Hydrogen (`/v1/ai/replies/generate`).
+- **End Chat**: Marks the conversation `closed` and disconnects the active Socket.IO session.
+- **Archive / Report Spam / Delete**: Updates or removes the conversation via the API so Algolia search stays in sync.

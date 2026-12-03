@@ -1,0 +1,17 @@
+---
+title: "Account, Invites & MFA"
+description: "Sign up, accept team invitations, complete onboarding, and configure TOTP MFA."
+---
+
+## Authentication Flows
+
+- **Sign Up & Onboarding** (`/signup`, `/onboarding`): Create a user account and set up your organization profile and first mailbox.
+- **Team Invites** (`/join`): Invited team members accept their invitation and join the organization with their assigned role.
+- **Login & 6-Digit MFA** (`/login`):
+  - Sign in with email/password or social login.
+  - If TOTP MFA is enabled, enter the 6-digit authenticator code into the individual digit boxes. Focus advances automatically between boxes, pasted 6-digit codes are distributed across all boxes, and the form auto-submits on the 6th digit.
+  - If an invalid code is entered, the inputs clear and focus returns to the first box.
+
+## User Profile & MFA Enrollment
+
+Open **Profile** (`/profile`) to update your display name, avatar, or enable/disable TOTP Two-Factor Authentication using any standard authenticator app (QR code setup).
