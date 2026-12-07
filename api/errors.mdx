@@ -16,7 +16,7 @@ FusionDesk returns standard HTTP status codes with JSON error payloads:
 | Status | Meaning |
 |---|---|
 | `400` | Invalid request body, query parameter, or schema validation failure. |
-| `401` | Missing, invalid, or inactive API key or expired Firebase token. |
+| `401` | Missing, invalid, or inactive API key or expired auth token. |
 | `403` | Insufficient permissions (e.g., `org.pk` on a restricted route, or Free plan on a paid feature). |
 | `404` | Resource not found or belongs to a different organization. |
 | `429` | Rate limit or monthly plan quota exceeded. |

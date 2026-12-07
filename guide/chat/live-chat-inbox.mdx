@@ -14,7 +14,7 @@ The **Live Chat** view (`/chat`) connects agents to active customer and visitor 
 
 Inside an active conversation (`ChatClient`):
 
-- **Send Messages**: Messages are delivered in real time to the customer's room (`conversationId`) and synced to Firestore and Algolia.
-- **AI Draft Reply**: Generate a suggested reply from the conversation history using Gemini 4 Hydrogen (`/v1/ai/replies/generate`).
+- **Send Messages**: Messages are delivered in real time to the customer's room (`conversationId`) and indexed for search.
+- **AI Draft Reply**: Generate a suggested reply from the conversation history using FusionDesk AI (`/v1/ai/replies/generate`).
 - **End Chat**: Marks the conversation `closed` and disconnects the active Socket.IO session.
-- **Archive / Report Spam / Delete**: Updates or removes the conversation via the API so Algolia search stays in sync.
+- **Archive / Report Spam / Delete**: Updates or removes the conversation via the API so search stays in sync.

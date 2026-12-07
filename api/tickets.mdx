@@ -3,20 +3,20 @@ title: "Tickets API"
 description: "Create, search, update, and parse support tickets."
 ---
 
-All ticket mutations sync automatically with Algolia (`dev_Tickets`).
+All ticket mutations sync automatically with search.
 
 ## Endpoints
 
 | Method | Path | Auth | Rate Limit | Description |
 |---|---|---|---|---|
 | `GET` | `/v1/tickets` | API Key | 120/min | List organization tickets. |
-| `GET` | `/v1/tickets/search?q=...` | API Key | 30/min | Search organization tickets in Algolia. |
+| `GET` | `/v1/tickets/search?q=...` | API Key | 30/min | Search organization tickets. |
 | `GET` | `/v1/tickets/:id` | API Key | 120/min | Fetch a ticket and its `updates`. |
 | `POST` | `/v1/tickets` | API Key (incl. `org.pk`) / Bearer | 20/min | Create a ticket. Assigns an AI agent round-robin on paid plans. |
 | `POST` | `/v1/tickets/:id/update` | API Key | 30/min | Post a reply/note and resolve sticky AI agent assignment. |
 | `PUT` | `/v1/tickets/:id` | API Key / Bearer | 30/min | Update ticket fields (`status`, `assignedTo`, `archived`, `spam`, `mergedInto`, `customFields`). |
-| `DELETE` | `/v1/tickets/:id` | API Key / Bearer | 120/min | Delete a ticket and remove it from Algolia. |
-| `POST` | `/v1/tickets/parse` | `x-inbound-secret` (if configured) | 30/min | SendGrid Inbound Parse webhook. |
+| `DELETE` | `/v1/tickets/:id` | API Key / Bearer | 120/min | Delete a ticket and remove it from search. |
+| `POST` | `/v1/tickets/parse` | `x-inbound-secret` (if configured) | 30/min | Inbound email webhook. |
 
 ## Create Ticket Example
 

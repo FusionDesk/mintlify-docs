@@ -1,6 +1,6 @@
 # AI Agent Tools & Custom Webhooks
 
-FusionDesk AI Agents support **built-in Genkit tools** and **custom user-defined webhook tools** so agents can look up customer context, update tickets, search the knowledge base, escalate to humans, and call your external APIs.
+FusionDesk AI Agents support **built-in tools** and **custom user-defined webhook tools** so agents can look up customer context, update tickets, search the knowledge base, escalate to humans, and call your external APIs.
 
 ---
 

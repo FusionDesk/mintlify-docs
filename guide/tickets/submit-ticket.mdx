@@ -5,8 +5,8 @@ description: "Create tickets on behalf of customers from the web interface."
 
 Use **Submit Ticket** (`/mailboxes/submit`) to log a ticket manually for a customer (for example, after a phone call).
 
-1. **Select Customer**: Search for an existing customer using the Algolia autocomplete field.
+1. **Select Customer**: Search for an existing customer using the instant autocomplete field.
 2. **Select Mailbox**: Choose the destination mailbox.
 3. **Enter Subject & Message**: Provide the ticket details and click **Submit**.
 
-Tickets created here are routed through the API, which enforces Free plan monthly limits (`100` tickets/month), assigns an AI Support Agent in round-robin order (on paid plans), and indexes the ticket in Algolia.
+Tickets created here are routed through the API, which enforces Free plan monthly limits (`100` tickets/month), assigns an AI Support Agent in round-robin order (on paid plans), and indexes the ticket for instant search.

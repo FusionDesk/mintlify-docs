@@ -1,9 +1,9 @@
 ---
 title: "Customers API"
-description: "Manage customer records in Firestore and Algolia."
+description: "Manage customer records for your organization."
 ---
 
-All customer mutations sync automatically with Algolia (`dev_Customers`).
+All customer mutations sync automatically with search.
 
 ## Endpoints
 
@@ -13,4 +13,4 @@ All customer mutations sync automatically with Algolia (`dev_Customers`).
 | `GET` | `/v1/customers/:id` | API Key | 120/min | Fetch a customer by ID. |
 | `POST` | `/v1/customers` | API Key / Bearer | 20/min | Create a customer (Free plan limited to `100` customers). |
 | `PUT` | `/v1/customers/:id` | API Key / Bearer | 30/min | Update customer fields (`firstName`, `lastName`, `email`, `phone`, `company`, `title`, `role`, `notes`, `isBanned`). |
-| `DELETE` | `/v1/customers/:id` | API Key / Bearer | 120/min | Delete a customer and remove from Algolia. |
+| `DELETE` | `/v1/customers/:id` | API Key / Bearer | 120/min | Delete a customer and remove from search. |

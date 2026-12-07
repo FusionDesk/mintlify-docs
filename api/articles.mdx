@@ -8,7 +8,7 @@ description: "Read, search, and manage Knowledge Base articles."
 | Method | Path | Auth | Rate Limit | Description |
 |---|---|---|---|---|
 | `GET` | `/v1/articles` | API Key (incl. `org.pk`) | 120/min | List folders and articles (`?parentId=...`). |
-| `GET` | `/v1/articles/search?q=...` | API Key (incl. `org.pk`) | 30/min | Search organization articles in Algolia (`dev_Articles`). |
+| `GET` | `/v1/articles/search?q=...` | API Key (incl. `org.pk`) | 30/min | Search organization Knowledge Base articles. |
 | `GET` | `/v1/articles/:id` | API Key (incl. `org.pk`) | 120/min | Fetch a single article. |
 | `POST` | `/v1/articles` | API Key | 30/min | Create an article (`name`, `content`, `parentId`). |
 | `PUT` | `/v1/articles/:id` | API Key | 30/min | Update an article. |

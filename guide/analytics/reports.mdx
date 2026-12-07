@@ -15,4 +15,4 @@ Open **Reports** (`/reports`) to analyze support performance.
 
 ## AI Report Builder
 
-Describe the report you want in plain English (for example, *"Open tickets by priority this month"*). FusionDesk calls `POST /v1/ai/reports/generate` using **Gemini 4 Hydrogen** and returns a Zod-validated report configuration (`title`, `type`, `dimension`, `measure`, `filters`) ready to save to your dashboard.
+Describe the report you want in plain English (for example, *"Open tickets by priority this month"*). FusionDesk calls `POST /v1/ai/reports/generate` and returns a validated report configuration (`title`, `type`, `dimension`, `measure`, `filters`) ready to save to your dashboard.

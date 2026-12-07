@@ -3,7 +3,7 @@ title: "Chat WebSocket Reference"
 description: "Real-time Socket.IO protocol for FusionDesk Live Chat."
 ---
 
-The FusionDesk Chat service (`chat/`) runs Fastify + Socket.IO (`maxHttpBufferSize: 64 KB`).
+The FusionDesk Chat service provides real-time WebSocket messaging (`maxHttpBufferSize: 64 KB`).
 
 ## Connection & Authentication
 
@@ -27,14 +27,14 @@ const socket = io("https://chat.fusiondesk.dev", {
 });
 ```
 
-### 2. Agent Firebase Auth
+### 2. Agent User Token Auth
 
-Logged-in FusionDesk agents authenticate with a verified Firebase ID token:
+Logged-in FusionDesk agents authenticate with a verified user ID token:
 
 ```js
 const socket = io("https://chat.fusiondesk.dev", {
   auth: {
-    firebaseToken: "<firebase_id_token>",
+    firebaseToken: "<user_id_token>",
     conversationId: "<conversation_id>",
   },
 });

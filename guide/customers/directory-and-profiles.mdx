@@ -5,7 +5,7 @@ description: "Search, create, edit, ban, and manage customer records."
 
 ## Customers Directory
 
-The **Customers** page (`/customers`) provides instant Algolia search across your organization's `dev_Customers` index by name, email, or company.
+The **Customers** page (`/customers`) provides instant search across your organization's customer directory by name, email, or company.
 
 ## Customer Profile
 
@@ -16,4 +16,4 @@ Click any customer or **Add Customer** (`/customers/new`) to open the profile vi
 - **Activity History**: View all tickets and live chat conversations associated with the customer.
 - **Moderation**: **Ban** or **Unban** a customer (`isBanned`), or **Delete** the customer record.
 
-All customer mutations go through `/v1/customers` so Firestore and Algolia remain synchronized.
+All customer mutations go through `/v1/customers` so your records and search index remain synchronized.

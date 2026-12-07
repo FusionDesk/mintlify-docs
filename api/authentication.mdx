@@ -1,6 +1,6 @@
 ---
 title: "Authentication"
-description: "Authenticate API requests using API keys or Firebase ID tokens."
+description: "Authenticate API requests using API keys or user Bearer tokens."
 ---
 
 ## API Key (`x-api-key`)
@@ -17,12 +17,12 @@ curl https://api.fusiondesk.dev/v1/tickets \
 - **`user` / `customer.sk`**: Permitted on standard organization endpoints.
 - **`org.pk` (Public Key)**: Restricted to `POST /v1/tickets` and read-only `GET /v1/articles*`. Requests to other routes return `403 Forbidden`.
 
-## Firebase ID Token (`Authorization: Bearer`)
+## User ID Token (`Authorization: Bearer`)
 
-Web clients and authenticated user integrations can pass a Firebase ID token:
+Web clients and authenticated user integrations can pass a user ID token:
 
 ```http
-Authorization: Bearer <firebase_id_token>
+Authorization: Bearer <user_id_token>
 ```
 
-The API verifies the token via Firebase Admin Auth and resolves the caller's `organizationId` from their user profile.
+The API verifies the token server-side and resolves the caller's `organizationId` from their user profile.
